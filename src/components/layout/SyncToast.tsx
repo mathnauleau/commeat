@@ -21,7 +21,7 @@ export function SyncToast() {
       aria-live="polite"
       style={{
         position: 'fixed',
-        bottom: 'var(--sp-6)',
+        bottom: '112px', // clear of the shelf's floating add button
         right: 'var(--sp-6)',
         zIndex: 50,
         maxWidth: '360px',

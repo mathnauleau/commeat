@@ -12,7 +12,7 @@ export function FullscreenButton() {
     <span className="tablet-only">
       <IconButton
         label={active ? 'Exit full screen' : 'Full screen'}
-        variant="secondary"
+        variant="default"
         aria-pressed={active}
         onClick={toggle}
       >

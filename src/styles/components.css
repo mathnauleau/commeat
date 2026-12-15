@@ -28,10 +28,21 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 400;
   color: var(--green-800);
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.008em;
+}
+/* Tenor Sans has one weight: the outline makes titles bold */
+h1,
+h2,
+h3,
+.t-display,
+.t-h1,
+.t-h2,
+.t-h3 {
+  -webkit-text-stroke: var(--display-stroke) currentColor;
+  letter-spacing: 0.008em;
 }
 p {
   margin: 0;
@@ -45,7 +56,7 @@ a:hover {
   color: var(--green-800);
 }
 ::selection {
-  background: var(--gold-200);
+  background: var(--lime-200);
 }
 
 /* ----------------------------------------------------------------------------
@@ -53,7 +64,6 @@ a:hover {
    ---------------------------------------------------------------------------- */
 .t-display {
   font: var(--ts-display);
-  letter-spacing: -0.02em;
 }
 .t-h1 {
   font: var(--ts-h1);
@@ -79,7 +89,7 @@ a:hover {
   color: var(--green-300);
 }
 .t-serif-italic {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-style: italic;
 }
 
@@ -99,7 +109,7 @@ a:hover {
   gap: var(--sp-2);
   font-family: var(--font-body);
   font-size: var(--t-small);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   padding: 12px 18px;
   border-radius: var(--r-pill);
@@ -139,12 +149,12 @@ a:hover {
 }
 
 .btn-secondary {
-  background: transparent;
+  background: var(--action-secondary-default);
   color: var(--green-800);
-  border-color: var(--neutral-200);
+  border-color: var(--action-secondary-border);
 }
 .btn-secondary:hover {
-  background: var(--neutral-50);
+  background: var(--bg-hover);
   border-color: var(--green-300);
 }
 
@@ -153,17 +163,24 @@ a:hover {
   color: var(--green-300);
 }
 .btn-ghost:hover {
-  background: var(--neutral-50);
+  background: var(--bg-hover);
   color: var(--green-800);
 }
 
 .btn-destructive {
-  background: var(--clay-100);
-  color: var(--orange-700);
-}
-.btn-destructive:hover {
   background: var(--action-destructive-default);
-  color: var(--text-inverse);
+  color: var(--action-destructive-text);
+}
+.btn-destructive:hover,
+.btn-destructive:active {
+  background: var(--action-destructive-hover);
+  color: var(--action-destructive-text);
+}
+/* The clay fill hides a soft ring, so focus is a solid outline */
+.btn-destructive:focus-visible {
+  box-shadow: none;
+  outline: 2px solid var(--focus-color);
+  outline-offset: 3px;
 }
 
 .btn-sm {
@@ -196,8 +213,9 @@ a:hover {
   gap: var(--sp-2);
 }
 .label {
-  font-size: var(--t-caption);
-  font-weight: 600;
+  font: var(--ts-label);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--green-300);
 }
 .input,
@@ -264,7 +282,7 @@ a:hover {
   padding: 0 18px;
   border-radius: var(--r-pill);
   border: 1px solid transparent;
-  background: var(--neutral-50);
+  background: var(--bg-surface-raised);
   color: var(--neutral-300);
   transition:
     border-color var(--t-fast) var(--ease),
@@ -300,9 +318,22 @@ a:hover {
   gap: var(--sp-2);
   overflow-x: auto;
   scrollbar-width: none;
+  /* Scrolls edge to edge: bleeds over the page padding, then pads the first and last chip back in */
+  margin: -4px -20px;
+  padding: 4px 20px;
+  scroll-padding-inline: 20px;
+  overscroll-behavior-x: contain;
 }
 .filterbar::-webkit-scrollbar {
   display: none;
+}
+/* Beside the sort menu from here up, so only the left edge bleeds */
+@media (min-width: 40rem) {
+  .filterbar {
+    margin: -4px 0 -4px -40px;
+    padding: 4px 4px 4px 40px;
+    scroll-padding-inline: 40px 4px;
+  }
 }
 .filter-chip {
   position: relative; /* anchors the visually hidden radio inside the scrolling bar */
@@ -315,17 +346,17 @@ a:hover {
   border-radius: var(--r-pill);
   font-family: var(--font-body);
   font-size: var(--t-small);
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
-  background: var(--neutral-50);
+  background: var(--bg-surface-raised);
   color: var(--neutral-300);
   transition:
     background var(--t-fast) var(--ease),
     color var(--t-fast) var(--ease);
 }
 .filter-chip:hover {
-  background: var(--white);
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 .filter-chip:has(input:checked) {
@@ -342,12 +373,12 @@ a:hover {
   height: 40px;
   padding: 0 16px;
   border: 0;
-  border-right: var(--sp-2) solid transparent; /* native arrow ignores padding — this insets it */
+  border-right: var(--sp-4) solid transparent; /* native arrow ignores padding — this insets it */
   border-radius: var(--r-pill);
   font-family: var(--font-body);
   font-size: var(--t-small);
-  font-weight: 600;
-  background: var(--neutral-50);
+  font-weight: 500;
+  background: var(--bg-surface-raised);
   color: var(--neutral-300);
   cursor: pointer;
 }
@@ -375,7 +406,7 @@ a:hover {
   padding: 0 14px;
   border-radius: var(--r-pill);
   font-size: var(--t-body);
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-primary);
   text-decoration: none;
 }
@@ -396,58 +427,80 @@ a:hover {
   .tablet-only { display: contents; }
 }
 
-.toggle-field {
+/* Screen-awake switch, icon only. Off = moon (the screen may sleep), on = sun. */
+.daynight {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2);
-  min-height: 44px;
-  padding: 0 var(--sp-2);
-  font-size: var(--t-small);
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--green-300);
-  cursor: pointer;
-}
-.toggle {
-  position: relative;
-  width: 44px;
-  height: 26px;
   flex: none;
+  height: 44px;
   cursor: pointer;
 }
-.toggle input {
+.daynight input {
   position: absolute;
-  opacity: 0;
   inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
   margin: 0;
+  opacity: 0;
   cursor: pointer;
 }
-.toggle .track {
-  position: absolute;
-  inset: 0;
-  background: var(--neutral-200);
+.daynight-track {
+  position: relative;
+  display: block;
+  width: 88px;
+  height: 44px;
+  border: 1px solid var(--switch-off-border);
   border-radius: var(--r-pill);
+  background: var(--switch-off-bg);
   transition: background var(--t-base) var(--ease);
 }
-.toggle .thumb {
+.daynight-knob {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 20px;
-  height: 20px;
-  background: var(--neutral-100);
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  box-shadow: var(--e-1);
-  transition: transform var(--t-base) var(--ease-out);
+  background: var(--panel-text);
+  transition:
+    translate var(--t-base) var(--ease-out),
+    background var(--t-base) var(--ease);
 }
-.toggle input:checked ~ .track {
-  background: var(--green-300);
+.daynight svg {
+  position: absolute;
+  top: 7px;
+  width: 28px;
+  height: 28px;
+  transition: opacity var(--t-fast) var(--ease);
 }
-.toggle input:checked ~ .thumb {
-  transform: translateX(18px);
+.daynight .moon {
+  right: 10px;
+  color: var(--panel-accent);
 }
-.toggle input:focus-visible ~ .track {
-  box-shadow: var(--ring);
+.daynight .sun {
+  left: 10px;
+  color: var(--panel-bg);
+  opacity: 0;
+}
+.daynight input:checked ~ .daynight-track {
+  border-color: var(--panel-accent);
+  background: var(--panel-accent);
+}
+.daynight input:checked ~ .daynight-track .daynight-knob {
+  translate: 44px 0;
+  background: var(--panel-bg);
+}
+.daynight input:checked ~ .daynight-track .moon {
+  opacity: 0;
+}
+.daynight input:checked ~ .daynight-track .sun {
+  opacity: 1;
+}
+.daynight input:focus-visible ~ .daynight-track {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 3px;
 }
 
 /* checkbox */
@@ -466,7 +519,7 @@ a:hover {
   height: 22px;
   border: 1.5px solid var(--neutral-200);
   border-radius: var(--r-sm);
-  background: var(--neutral-100);
+  background: var(--bg-surface-raised);
   display: grid;
   place-items: center;
   transition: all var(--t-fast) var(--ease);
@@ -506,9 +559,8 @@ a:hover {
 }
 
 .card h3 {
-  font-size: var(--t-h3);
-  font-weight: 500;
-  line-height: 1.15;
+  font-size: 19px;
+  line-height: 1.25;
   text-wrap: pretty;
 }
 
@@ -529,7 +581,7 @@ a:hover {
   /* Touch screens keep :hover after a tap, which left the card tilted on the way to the recipe */
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      transform: rotate(5deg);
+      transform: rotate(2.5deg);
     }
   }
   &:focus-visible {
@@ -541,7 +593,7 @@ a:hover {
 /* 4:3 media well inside the card */
 .card-media {
   aspect-ratio: 4 / 3;
-  border-radius: 20px;
+  border-radius: var(--r-sm);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -552,8 +604,7 @@ a:hover {
   height: 100%;
   object-fit: cover;
 }
-.card-media img.card-art,
-.recipe-photo img.card-art {
+.card-media img.card-art {
   width: auto;
   height: 86%;
   object-fit: contain;
@@ -561,10 +612,24 @@ a:hover {
 .card-meta {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
+  align-items: baseline;
+  gap: 4px 12px;
   font-size: 14px;
   color: var(--neutral-300);
+}
+.card-time {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 4px;
+  font: var(--ts-label);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.card-kind {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
 }
 
 /* Photos sit quietly next to the felt illustrations */
@@ -598,10 +663,9 @@ a:hover {
 }
 
 .hash {
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: var(--t-caption);
-  letter-spacing: 0.06em;
+  font: var(--ts-label);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--green-300);
   background: var(--neutral-100);
   padding: 3px 8px;
@@ -609,11 +673,11 @@ a:hover {
 }
 .badge-fork {
   background: var(--neutral-100);
-  color: var(--orange-700);
+  color: var(--text-link);
   border-color: transparent;
 }
 .badge-fork .ico {
-  color: var(--orange-700);
+  color: var(--text-link);
 }
 .tag {
   display: inline-flex;
@@ -621,9 +685,9 @@ a:hover {
   gap: 6px;
   background: var(--green-100);
   color: var(--green-800);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1.2;
+  font: var(--ts-label);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   padding: 6px 14px;
   border-radius: var(--r-pill);
 }
@@ -668,7 +732,7 @@ a:hover {
   box-sizing: border-box;
 }
 .commit.is-fork::before {
-  border-color: var(--orange-300);
+  border-color: var(--clay);
 }
 .commit.is-current::before {
   background: var(--green-300);
@@ -722,12 +786,12 @@ a:hover {
   border-left-color: var(--diff-del-bar);
 }
 .diff-del .mark {
-  color: var(--orange-700);
+  color: var(--clay-700);
 }
 .diff-del .text {
-  color: var(--orange-700);
+  color: var(--clay-700);
   text-decoration: line-through;
-  text-decoration-color: color-mix(in oklch, var(--orange-700) 40%, transparent);
+  text-decoration-color: color-mix(in oklch, var(--clay-700) 40%, transparent);
 }
 
 /* ----------------------------------------------------------------------------
@@ -745,7 +809,7 @@ a:hover {
   width: 76px;
   height: 76px;
   border-radius: var(--r-xl);
-  background: var(--neutral-50);
+  background: var(--bg-surface-raised);
   display: grid;
   place-items: center;
   color: var(--green-300);

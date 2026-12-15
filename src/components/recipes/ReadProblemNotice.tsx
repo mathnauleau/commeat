@@ -35,7 +35,7 @@ export function ReadProblemNotice({ problem, signedIn, onRetry }: ReadProblemNot
 
   return (
     <div className="empty" role="alert">
-      <div className="empty-mark" style={{ background: 'var(--clay-100)', color: 'var(--orange-700)' }}>
+      <div className="empty-mark" style={{ background: 'var(--clay-100)', color: 'var(--clay-700)' }}>
         <GitHubIcon />
       </div>
       <h2 className="t-h3">{title}</h2>

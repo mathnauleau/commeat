@@ -17,7 +17,6 @@ import { toReadProblem, type ReadProblem } from '../lib/github'
 import shelfConfig from '../shelf.json'
 import BackIcon from '../assets/icons/back.svg?react'
 import EditIcon from '../assets/icons/edit.svg?react'
-import TrashIcon from '../assets/icons/trash.svg?react'
 
 function recipeSlugFromMarkdown(markdown: string): string {
   const title = markdown.match(/^#\s+(.+)/m)?.[1] ?? 'untitled'
@@ -32,7 +31,6 @@ export function Recipe() {
 
   const originalPath = `recipes/${slug}.md`
   const repoUrl = `https://github.com/mathnauleau/commeat-recipes/tree/main/${originalPath}`
-  const fileName = `${slug}.md`
 
   const [markdown, setMarkdown] = useState('')
   const [renderedMarkdown, setRenderedMarkdown] = useState('')
@@ -116,16 +114,10 @@ export function Recipe() {
   }, [originalPath, deleteFile, navigate])
 
   const crumbs = (
-    <>
-      <Link to="/" className="btn btn-secondary min-h-11 shrink-0 no-underline">
-        <BackIcon width={18} height={18} />
-        Recipes
-      </Link>
-      {/* The file behind the page: quietly nerdy, and the first thing to go on a phone */}
-      <a href={repoUrl} target="_blank" rel="noopener noreferrer" className="t-caption no-underline truncate hidden sm:inline">
-        {fileName}
-      </a>
-    </>
+    <Link to="/" className="btn btn-secondary min-h-11 shrink-0 no-underline">
+      <BackIcon width={18} height={18} />
+      Recipes
+    </Link>
   )
 
   if (fetching) {
@@ -163,7 +155,7 @@ export function Recipe() {
               </Button>
             </div>
           ) : (
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-3">
               <AlwaysOnToggle />
               <FullscreenButton />
               {!token && (
@@ -178,14 +170,9 @@ export function Recipe() {
                 </a>
               )}
               {token && (
-                <>
-                  <IconButton label="Delete recipe" variant="destructive" onClick={() => setConfirmingDelete(true)}>
-                    <TrashIcon />
-                  </IconButton>
-                  <IconButton label="Edit recipe" variant="default" onClick={enterEdit}>
-                    <EditIcon />
-                  </IconButton>
-                </>
+                <IconButton label="Edit recipe" variant="default" onClick={enterEdit}>
+                  <EditIcon />
+                </IconButton>
               )}
             </div>
           )
@@ -207,15 +194,15 @@ export function Recipe() {
         </p>
         <div className="flex justify-end gap-2">
           <Button variant="ghost" size="sm" onClick={() => setConfirmingDelete(false)}>Keep it</Button>
-          <Button variant="primary" size="sm" onClick={confirmDelete}>Delete recipe</Button>
+          <Button variant="destructive" size="sm" onClick={confirmDelete}>Delete recipe</Button>
         </div>
       </Dialog>
 
-      <main className="max-w-6xl mx-auto px-5 sm:px-10 pb-14">
-        {saving && (
-          <p className="t-caption" style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>Saving…</p>
-        )}
-        {editing ? (
+      {editing ? (
+        <main className="max-w-6xl mx-auto px-5 sm:px-10 pb-14">
+          {saving && (
+            <p className="t-caption" style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>Saving…</p>
+          )}
           <div className="max-w-3xl mx-auto pt-5">
             <Textarea
               value={draft}
@@ -224,10 +211,15 @@ export function Recipe() {
               style={{ fontFamily: 'monospace', fontSize: '0.875rem', lineHeight: 1.6 }}
             />
           </div>
-        ) : (
-          <RecipeView markdown={renderedMarkdown} slug={slug} />
-        )}
-      </main>
+        </main>
+      ) : (
+        <RecipeView
+          markdown={renderedMarkdown}
+          slug={slug}
+          fileUrl={repoUrl}
+          onDelete={token ? () => setConfirmingDelete(true) : undefined}
+        />
+      )}
     </Shell>
   )
 }

@@ -9,38 +9,39 @@
    1. PRIMITIVES & SEMANTIC TOKENS
    ---------------------------------------------------------------------------- */
 :root {
-  /* — Palette: Forest & Clay — */
-  --forest: #0f3d3a; /* Deep Forest — text, nav, active states */
-  --gold: #f4b13b; /* Golden Hour — warm tints, highlights */
-  --clay: #e0745e; /* Terracotta Clay — primary actions */
-  --sand: #f2e6d6; /* Warm Sand — page ground */
+  /* — Palette: Forest & Lime — */
+  --forest: #1c3a13; /* text, nav, active states, primary actions */
+  --lime: #d3fa99; /* highlights on forest */
+  --leaf: #5f8f2a; /* bullets, small accents */
+  --paper: #eeeee9; /* page ground, so white cards stand out */
+  --cream: #fcfcf7; /* text on forest */
+  --clay: #b4503a; /* delete, error lines */
+  --clay-deep: #8f3c2b;
 
   /* — Primitives — */
   --white: #ffffff;
-  --neutral-50: color-mix(in oklch, var(--sand) 55%, white); /* raised sand — chips, inputs */
-  --neutral-100: var(--sand); /* page ground */
-  --neutral-200: color-mix(in oklch, var(--forest) 16%, var(--sand)); /* dividers, borders */
-  --neutral-300: color-mix(in oklch, var(--forest) 72%, var(--sand)); /* captions, metadata */
+  --neutral-50: var(--paper);
+  --neutral-100: var(--paper);
+  --neutral-200: #d8dbd0; /* dividers, borders */
+  --neutral-300: #58634f; /* captions, metadata */
   --neutral-900: var(--forest); /* text */
-  --orange-300: var(--gold);
-  --orange-600: var(--clay);
-  --orange-700: color-mix(in oklch, var(--clay) 74%, black);
-  --green-100: color-mix(in oklch, var(--forest) 9%, var(--sand)); /* ingredient panel */
-  --green-200: color-mix(in oklch, var(--forest) 18%, var(--sand)); /* panel hover, card tint */
-  --green-300: color-mix(in oklch, var(--forest) 80%, var(--sand)); /* secondary text */
+  --green-100: var(--paper);
+  --green-200: #e3e8da; /* card art tint */
+  --green-300: #46533f; /* secondary text */
   --green-500: var(--forest);
-  --green-700: color-mix(in oklch, var(--forest) 75%, black);
+  --green-700: #132a0d;
   --green-800: var(--forest);
-  --gold-100: color-mix(in oklch, var(--gold) 18%, var(--sand));
-  --gold-200: color-mix(in oklch, var(--gold) 40%, var(--sand));
-  --clay-100: color-mix(in oklch, var(--clay) 16%, var(--sand));
-  --opal-600: var(--forest);
-  --opal-700: var(--forest);
+  --lime-100: #eefbd8;
+  --lime-200: #e2f7bd;
+  --clay-100: #f6e4de;
+  --clay-700: #9a3b26; /* error text */
 
   /* — Typography — */
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "Instrument Sans", system-ui, sans-serif;
-  --font-mono: "Martian Mono", "JetBrains Mono", "Courier New", monospace;
+  --font-display: "Tenor Sans", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif; /* italic accents */
+  --font-mono: "IBM Plex Mono", ui-monospace, "Courier New", monospace; /* labels */
+  --display-stroke: 0.032em; /* Tenor Sans has one weight: the outline makes it bold */
 
   /* type scale (px) / line-height — raw dimensions, used for single-axis overrides */
   --t-display: 56px;
@@ -48,13 +49,15 @@
   --t-h1: 40px;
   --lh-h1: 1.1;
   --t-h2: 30px;
-  --lh-h2: 1.16;
-  --t-h3: 22px;
+  --lh-h2: 1.2;
+  --t-h3: 23px;
   --lh-h3: 1.28;
   --t-lead: 20px;
   --lh-lead: 1.55;
   --t-body: 17px;
   --lh-body: 1.62;
+  --t-reading: 18px; /* ingredients, steps and notes share one size */
+  --lh-reading: 1.55;
   --t-small: 15px;
   --lh-small: 1.5;
   --t-caption: 13px;
@@ -63,17 +66,18 @@
   --lh-meta: 1.4;
 
   /* text styles — composite font shorthand: weight size/lh family */
-  --ts-display: 500 56px/1.04 var(--font-display);
-  --ts-h1: 700 40px/1.1 var(--font-display);
-  --ts-h2: 500 30px/1.16 var(--font-display);
-  --ts-h3: 600 22px/1.28 var(--font-display);
+  --ts-display: 400 56px/1.04 var(--font-display);
+  --ts-h1: 400 40px/1.1 var(--font-display);
+  --ts-h2: 400 30px/1.2 var(--font-display);
+  --ts-h3: 400 23px/1.28 var(--font-display);
   --ts-lead: 400 20px/1.55 var(--font-body);
   --ts-body: 400 17px/1.62 var(--font-body);
   --ts-small: 400 15px/1.5 var(--font-body);
   --ts-caption: 400 13px/1.45 var(--font-body);
   --ts-meta: 600 12px/1.4 var(--font-body);
+  --ts-label: 400 12px/1.4 var(--font-mono);
   --ts-mono: 400 13px/1.6 var(--font-mono);
-  --ts-quote: italic 400 20px/1.55 var(--font-display);
+  --ts-quote: italic 400 21px/1.45 var(--font-serif);
 
   /* — Spacing (4-based) — */
   --sp-1: 4px;
@@ -86,19 +90,20 @@
   --sp-8: 64px;
   --sp-9: 96px;
 
-  /* — Radius (tactile, generous) — */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 16px;
-  --r-xl: 24px;
-  --r-2xl: 28px;
-  --r-3xl: 32px;
+  /* — Radius (tight corners; buttons and chips stay pills) — */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 8px;
+  --r-xl: 10px;
+  --r-2xl: 10px;
+  --r-3xl: 10px;
   --r-pill: 999px;
 
-  /* — Elevation (soft, warm-tinted, low) — */
-  --e-1: 0 1px 2px rgba(15, 61, 58, 0.06), 0 1px 1px rgba(15, 61, 58, 0.04);
-  --e-2: 0 2px 6px rgba(15, 61, 58, 0.07), 0 4px 12px rgba(15, 61, 58, 0.05);
-  --e-3: 0 6px 18px rgba(15, 61, 58, 0.1), 0 12px 30px rgba(15, 61, 58, 0.07);
+  /* — Elevation (cards are flat with a line; only floating things cast a shadow) — */
+  --e-1: none;
+  --e-2: none;
+  --e-3: 0 12px 30px rgba(28, 58, 19, 0.14);
+  --e-fab: 0 10px 24px rgba(0, 0, 0, 0.28);
 
   /* — Motion (subtle, purposeful) — */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -108,7 +113,7 @@
   --t-slow: 320ms;
 
   /* — Focus — */
-  --ring: 0 0 0 4px rgba(224, 116, 94, 0.32);
+  --ring: 0 0 0 3px rgba(28, 58, 19, 0.35);
 
   /* ==========================================================================
      SEMANTIC TOKENS
@@ -117,46 +122,48 @@
   /* Backgrounds */
   --bg-base: var(--neutral-100);
   --bg-surface: var(--neutral-50);
-  --bg-surface-raised: #ffffff;
-  --bg-frosted: rgba(242, 230, 214, 0.95);
-  --overlay-bg: rgba(15, 61, 58, 0.72);
+  --bg-surface-raised: var(--white);
+  --bg-hover: #dde1d3;
+  --bg-frosted: rgba(238, 238, 233, 0.95);
+  --overlay-bg: rgba(28, 58, 19, 0.72);
 
   /* Content */
   --text-primary: var(--neutral-900);
   --text-secondary: var(--green-300);
-  --text-inverse: var(--white);
-  --text-link: var(--orange-700);
+  --text-inverse: var(--cream);
+  --text-link: var(--forest);
 
   /* Borders */
   --border-default: var(--neutral-200);
   --border-strong: var(--neutral-200);
 
   /* Primary action — CTA, commit button */
-  --action-primary-default: var(--clay);
-  --action-primary-hover: var(--orange-700);
+  --action-primary-default: var(--forest);
+  --action-primary-hover: #2d5420;
 
   /* Secondary action — ghost, cancel */
-  --action-secondary-default: transparent;
+  --action-secondary-default: var(--bg-surface-raised);
   --action-secondary-border: var(--neutral-200);
 
-  /* Destructive action */
-  --action-destructive-default: var(--orange-600);
-  --action-destructive-hover: var(--orange-700);
+  /* Destructive action — terracotta clay, the same in both themes */
+  --action-destructive-default: var(--clay);
+  --action-destructive-hover: var(--clay-deep);
+  --action-destructive-text: #ffffff;
 
   /* Accent primary — forest (nav, active, tags) */
-  --accent-primary: var(--opal-600);
+  --accent-primary: var(--forest);
 
-  /* Accent secondary — clay (forks, new, highlights) */
-  --accent-secondary: var(--orange-300);
+  /* Accent secondary — lime (forks, new, highlights) */
+  --accent-secondary: var(--lime);
   --accent-secondary-bg: var(--neutral-100);
-  --accent-secondary-text: var(--orange-700);
+  --accent-secondary-text: var(--forest);
 
   /* Feedback — error */
   --feedback-error-bg: var(--neutral-100);
-  --feedback-error-bg-subtle: rgba(254, 118, 68, 0.08);
-  --feedback-error-text: var(--orange-700);
-  --feedback-error-border: var(--orange-300);
-  --feedback-error-border-subtle: rgba(254, 118, 68, 0.25);
+  --feedback-error-bg-subtle: rgba(180, 80, 58, 0.08);
+  --feedback-error-text: var(--clay-700);
+  --feedback-error-border: var(--clay);
+  --feedback-error-border-subtle: rgba(180, 80, 58, 0.3);
 
   /* Feedback — success */
   --feedback-success-bg: var(--neutral-100);
@@ -165,31 +172,45 @@
 
   /* Feedback — warning */
   --feedback-warning-bg: var(--neutral-100);
-  --feedback-warning-text: var(--orange-700);
-  --feedback-warning-border: var(--orange-300);
+  --feedback-warning-text: var(--clay-700);
+  --feedback-warning-border: var(--clay);
 
   /* Diff */
   --diff-add-bg: var(--neutral-100);
   --diff-add-text: var(--green-300);
   --diff-add-bar: var(--green-300);
   --diff-del-bg: var(--neutral-100);
-  --diff-del-text: var(--orange-700);
-  --diff-del-bar: var(--orange-300);
+  --diff-del-text: var(--clay-700);
+  --diff-del-bar: var(--clay);
 
   /* Focus */
   --focus-ring: var(--ring);
-  --focus-color: var(--clay);
+  --focus-color: var(--forest);
 
   /* Selected — active filter chip, ticked ingredient */
   --selected-bg: var(--forest);
-  --selected-text: var(--sand);
+  --selected-text: var(--cream);
   --check-border: var(--forest);
 
+  /* Feature panel — ingredients and version history stay deep green in both themes */
+  --panel-bg: #1c3a13;
+  --panel-text: #fcfcf7;
+  --panel-muted: #c3ceb8;
+  --panel-accent: #d3fa99;
+  --panel-row: rgba(252, 252, 247, 0.08);
+  --panel-hover: rgba(252, 252, 247, 0.1);
+  --panel-ring: 0 0 0 3px rgba(211, 250, 153, 0.55);
+
+  /* Screen-awake switch, off state */
+  --switch-off-bg: var(--panel-bg);
+  --switch-off-border: var(--panel-bg);
+
   /* Recipe details */
-  --step-number: color-mix(in oklch, var(--clay) 35%, transparent);
-  --card-border: transparent;
+  --card-border: var(--neutral-200);
   --photo-filter: saturate(0.8) contrast(0.95) brightness(1.1); /* washed, like a cookbook print */
   --logo-wordmark: var(--forest);
+  --logo-leaf-from: var(--forest);
+  --logo-leaf-to: #8fbf45;
 }
 
 /* ----------------------------------------------------------------------------
@@ -200,13 +221,14 @@
   color-scheme: dark;
 
   /* — Palette: Dusk — */
-  --night: #13201e; /* page ground */
-  --moss: #1b2a27; /* chips, inputs, ingredient panel */
-  --lamplit: #22332f; /* cards, raised panels */
-  --fern: #3a4d47; /* lines */
-  --toasted: #c8baa4; /* secondary text */
-  --ash: #8e9a8c; /* captions, metadata */
-  --ember: #e8826b; /* primary actions, links */
+  --night: #11200c; /* page ground */
+  --moss: #1b3014; /* inputs, code */
+  --lamplit: #182b11; /* cards, raised panels */
+  --fern: #34492b; /* lines */
+  --toasted: #c3ceb8; /* secondary text */
+  --ash: #a9b79d; /* captions, metadata */
+  --moonlight: #f4f6ea; /* text */
+  --leaf: #a8d46a;
 
   /* — Primitives, remapped — */
   --white: var(--lamplit);
@@ -214,46 +236,43 @@
   --neutral-100: var(--night);
   --neutral-200: var(--fern);
   --neutral-300: var(--ash);
-  --neutral-900: var(--sand);
-  --orange-700: var(--ember);
+  --neutral-900: var(--moonlight);
   --green-100: var(--moss);
-  --green-200: color-mix(in oklch, var(--fern) 45%, var(--lamplit)); /* panel hover, art tile */
+  --green-200: #223a19;
   --green-300: var(--toasted);
-  --green-800: var(--sand);
-  --gold-100: color-mix(in oklch, var(--gold) 8%, var(--lamplit));
-  --gold-200: color-mix(in oklch, var(--gold) 16%, var(--lamplit));
-  --clay-100: color-mix(in oklch, var(--ember) 18%, var(--night));
-  --opal-600: var(--sand);
-  --opal-700: var(--sand);
+  --green-500: var(--moonlight);
+  --green-700: var(--moonlight);
+  --green-800: var(--moonlight);
+  --lime-100: #263d16;
+  --lime-200: #2d4819;
+  --clay-100: #3a241d;
+  --clay-700: #f0a38c;
 
   /* Shadows barely read on dark: cards lift by colour and a fern line instead */
-  --e-1: none;
-  --e-2: none;
   --e-3: 0 12px 30px rgba(0, 0, 0, 0.35);
-  --ring: 0 0 0 4px rgba(244, 177, 59, 0.35);
+  --ring: 0 0 0 3px rgba(211, 250, 153, 0.4);
 
   /* — Semantic — */
-  --bg-base: var(--night);
-  --bg-surface: var(--moss);
-  --bg-surface-raised: var(--lamplit);
-  --bg-frosted: rgba(19, 32, 30, 0.95);
+  --bg-hover: #2a4520;
+  --bg-frosted: rgba(17, 32, 12, 0.95);
   --overlay-bg: rgba(0, 0, 0, 0.6);
-  --text-primary: var(--sand);
-  --text-secondary: var(--toasted);
-  --text-inverse: var(--night);
-  --text-link: var(--ember);
-  --action-primary-default: var(--ember);
-  --action-primary-hover: color-mix(in oklch, var(--ember) 85%, white);
-  --action-destructive-default: var(--ember);
-  --focus-color: var(--gold);
+  --text-inverse: #16290f;
+  --text-link: var(--lime);
+  --action-primary-default: var(--lime);
+  --action-primary-hover: #c2ee7c;
+  --accent-primary: var(--moonlight);
+  --accent-secondary-text: var(--lime);
+  --focus-color: var(--lime);
 
-  --selected-bg: var(--gold);
-  --selected-text: var(--night);
+  --selected-bg: var(--lime);
+  --selected-text: #16290f;
   --check-border: var(--ash);
-  --step-number: color-mix(in oklch, var(--gold) 70%, transparent);
-  --card-border: var(--fern);
+  --switch-off-bg: var(--moss);
+  --switch-off-border: var(--ash);
   --photo-filter: brightness(0.92); /* no glare at night */
-  --logo-wordmark: var(--sand);
+  --logo-wordmark: var(--moonlight);
+  --logo-leaf-from: #6e9a3a;
+  --logo-leaf-to: var(--lime);
 }
 
 /* ----------------------------------------------------------------------------
@@ -263,11 +282,11 @@
    directly. Only non-color utilities (fonts, radius) need @theme.
    ---------------------------------------------------------------------------- */
 @theme {
-  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-body: "Spectral", Georgia, serif;
+  --font-display: "Tenor Sans", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
 
-  --radius-sm: 0.375rem; /* 6px */
-  --radius-md: 0.625rem; /* 10px */
-  --radius-lg: 1rem; /* 16px */
-  --radius-xl: 1.5rem; /* 24px */
+  --radius-sm: 0.25rem; /* 4px */
+  --radius-md: 0.5rem; /* 8px */
+  --radius-lg: 0.5rem; /* 8px */
+  --radius-xl: 0.625rem; /* 10px */
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { IngredientSection } from '../../lib/recipeLayout'
+import { panelHeading, type IngredientSection } from '../../lib/recipeLayout'
 
 interface RecipeIngredientsProps {
   sections: IngredientSection[]
@@ -19,8 +19,8 @@ export function RecipeIngredients({ sections }: RecipeIngredientsProps) {
   return (
     <aside className="recipe-ingredients">
       {sections.map((section, s) => (
-        <section key={section.heading} className="flex flex-col gap-3">
-          <h2>{section.heading}</h2>
+        <section key={section.heading} className="flex flex-col">
+          <h2>{panelHeading(section.heading, sections.length)}</h2>
           {section.blocks.map((block, b) => {
             if (block.kind === 'html') {
               return <div key={b} className="prose" dangerouslySetInnerHTML={{ __html: block.html }} />

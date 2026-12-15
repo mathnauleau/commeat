@@ -10,8 +10,18 @@ export interface IngredientSection {
 }
 
 export interface RecipeSection {
+  heading: string
+  /** Heading included */
   html: string
+  /** Heading left out, for the history band which sets its own */
+  body: string
   isHistory: boolean
+}
+
+/** What the version history says about the recipe itself; empty when it says nothing */
+export interface RecipeRecord {
+  added: string
+  source: { name: string; url: string } | null
 }
 
 export interface RecipeLayout {
@@ -24,6 +34,7 @@ export interface RecipeLayout {
   ingredients: IngredientSection[]
   steps: string
   sections: RecipeSection[]
+  record: RecipeRecord
 }
 
 interface RawSection {
@@ -33,6 +44,14 @@ interface RawSection {
 
 const METADATA_KEYS = new Set(['tags', 'origin', 'preptime', 'prep time'])
 const HISTORY_HEADING = /version|commit|historique/i
+const ISO_DATE = /\b\d{4}-\d{2}-\d{2}\b/
+const CREDIT = String.raw`(?:based on|basé sur|d['’]après)\s+`
+const LINK = String.raw`(https?:\/\/(?:[^\s()<>]|\([^\s()<>]*\))+)`
+// "Based on Name (url)" or "Based on [Name](url)"
+const CREDIT_PATTERNS = [
+  new RegExp(`${CREDIT}\\[([^\\]]+)\\]\\(${LINK}\\)`, 'i'),
+  new RegExp(`${CREDIT}([^()\\[\\]]+?)\\s*\\(\\s*<?${LINK}>?\\s*\\)`, 'i'),
+]
 
 export function extractHeading(markdown: string): string {
   return markdown.match(/^#\s+(.+)/m)?.[1] ?? ''
@@ -116,11 +135,49 @@ function renderNoteBlock(token: Token): string {
   return html
 }
 
+function isHistory(section: RawSection): boolean {
+  return HISTORY_HEADING.test(section.heading.text) && section.body.some((t) => t.type === 'table')
+}
+
 function toSection(section: RawSection): RecipeSection {
   return {
+    heading: section.heading.text,
     html: [section.heading, ...section.body].map(renderNoteBlock).join(''),
-    isHistory: HISTORY_HEADING.test(section.heading.text) && section.body.some((t) => t.type === 'table'),
+    body: section.body.map(renderNoteBlock).join(''),
+    isHistory: isHistory(section),
   }
+}
+
+function findCredit(text: string): RecipeRecord['source'] {
+  for (const pattern of CREDIT_PATTERNS) {
+    const match = text.match(pattern)
+    if (match) return { name: match[1].trim(), url: match[2] }
+  }
+  return null
+}
+
+// The oldest entry is when the recipe was kept, whichever way up the table is written
+function readRecord(sections: RawSection[]): RecipeRecord {
+  const entries = sections
+    .filter(isHistory)
+    .flatMap((section) => section.body.filter((t): t is Tokens.Table => t.type === 'table'))
+    .flatMap((table) => table.rows)
+    .map((row) => {
+      const text = row.map((cell) => cell.text).join(' | ')
+      // Dates inside a link are part of the address, not the day of the entry
+      return { date: text.replace(/https?:\/\/\S+/g, '').match(ISO_DATE)?.[0] ?? '', source: findCredit(text) }
+    })
+    .sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))
+
+  return {
+    added: entries.find((e) => e.date)?.date ?? '',
+    source: entries.find((e) => e.source)?.source ?? null,
+  }
+}
+
+/** A lone ingredient list is just "Ingredients"; with several, the names tell them apart */
+export function panelHeading(heading: string, sectionCount: number): string {
+  return sectionCount === 1 ? heading.replace(/\s+of the\s+.+$/i, '') : heading
 }
 
 /**
@@ -178,5 +235,6 @@ export function layoutRecipe(markdown: string): RecipeLayout {
       .map(renderNoteBlock)
       .join(''),
     sections: raw.filter((s, i) => !isIngredients(s, i) && !isSteps(i)).map(toSection),
+    record: readRecord(raw),
   }
 }

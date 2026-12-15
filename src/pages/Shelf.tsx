@@ -175,7 +175,8 @@ export function Shelf() {
         right={<ShelfActions signedIn={Boolean(token)} onAdd={() => setImportOpen(true)} />}
       />
 
-      <main className="max-w-6xl mx-auto px-5 sm:px-10 pt-5 pb-12">
+      {/* Signed in, leave room to scroll the last card clear of the floating add button */}
+      <main className={`max-w-6xl mx-auto px-5 sm:px-10 pt-5 ${token ? 'pb-28' : 'pb-12'}`}>
         {loading ? (
           <ShelfSkeleton />
         ) : error && cards.length === 0 ? (
@@ -235,7 +236,7 @@ export function Shelf() {
                     tags={card.tags}
                     prepTime={card.prepTime}
                     image={card.image}
-                    to={`/recipe/${pathToSlug(card.path)}`}
+                    slug={pathToSlug(card.path)}
                   />
                 ))}
               </div>

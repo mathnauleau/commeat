@@ -34,26 +34,33 @@ export function ShelfActions({ signedIn, onAdd }: ShelfActionsProps) {
     }
   }, [menuOpen])
 
+  // Signed in, Settings is the only destination and the add button floats over the shelf
+  if (signedIn) {
+    return (
+      <>
+        <Link to="/settings" aria-label="Settings" className="btn btn-ghost btn-icon no-underline">
+          <SettingsIcon width={22} height={22} />
+        </Link>
+        <IconButton label="Commit a recipe" variant="default" className="fab" onClick={onAdd}>
+          <PlusIcon />
+        </IconButton>
+      </>
+    )
+  }
+
   return (
-    <div ref={rootRef} className="flex items-center gap-1">
+    <div ref={rootRef} className="flex items-center gap-3">
       {/* Tablet / desktop: inline actions */}
-      <div className="hidden sm:flex items-center gap-1">
-        {!signedIn && (
-          <a href={SUGGEST_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost min-h-11 no-underline">
-            <GitHubIcon width={20} height={20} className="shrink-0" />
-            Suggest a recipe
-          </a>
-        )}
+      <div className="hidden sm:flex items-center gap-3">
+        <a href={SUGGEST_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost min-h-11 no-underline">
+          <GitHubIcon width={20} height={20} className="shrink-0" />
+          Suggest a recipe
+        </a>
         <Link to="/settings" aria-label="Settings" className="btn btn-ghost btn-icon no-underline">
           <SettingsIcon width={22} height={22} />
         </Link>
       </div>
-      {signedIn && (
-        <IconButton label="Commit a recipe" variant="default" onClick={onAdd}>
-          <PlusIcon width={22} height={22} />
-        </IconButton>
-      )}
-      {/* Phone: everything else lives in a menu so the header never overflows.
+      {/* Phone: two destinations fold into a menu so the header never overflows.
           sm:hidden sits on a wrapper because .btn outranks Tailwind's layered utilities */}
       <div className="sm:hidden">
         <IconButton label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
@@ -61,12 +68,10 @@ export function ShelfActions({ signedIn, onAdd }: ShelfActionsProps) {
         </IconButton>
         {menuOpen && (
           <div className="menu-panel">
-            {!signedIn && (
-              <a href={SUGGEST_URL} target="_blank" rel="noopener noreferrer" className="menu-item" onClick={() => setMenuOpen(false)}>
-                <GitHubIcon />
-                Suggest a recipe
-              </a>
-            )}
+            <a href={SUGGEST_URL} target="_blank" rel="noopener noreferrer" className="menu-item" onClick={() => setMenuOpen(false)}>
+              <GitHubIcon />
+              Suggest a recipe
+            </a>
             <Link to="/settings" className="menu-item" onClick={() => setMenuOpen(false)}>
               <SettingsIcon />
               Settings

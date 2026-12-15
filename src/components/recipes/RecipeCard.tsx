@@ -8,26 +8,26 @@ export interface RecipeCardProps {
   tags?: string[]
   prepTime?: string
   image?: string | null
-  to: string
+  slug: string
 }
 
-export function RecipeCard({ title, origin, tags = [], prepTime, image, to }: RecipeCardProps) {
+export function RecipeCard({ title, origin, tags = [], prepTime, image, slug }: RecipeCardProps) {
   const meta = [origin, ...tags].filter(Boolean).join(' · ')
 
   return (
-    <Link to={to} className="card card-recipe card-hover">
-      <RecipePhoto className="card-media" src={image} slug={to} />
+    <Link to={`/recipe/${slug}`} className="card card-recipe card-hover">
+      <RecipePhoto className="card-media" src={image} slug={slug} />
 
       <div className="flex flex-col gap-1 px-2">
         <h3>{title}</h3>
         <div className="card-meta">
           {prepTime && (
-            <span className="inline-flex items-center gap-1">
+            <span className="card-time">
               <ClockIcon width={14} height={14} aria-hidden />
               {prepTime}
             </span>
           )}
-          {meta && <span>{meta}</span>}
+          {meta && <span className="card-kind">{meta}</span>}
         </div>
       </div>
     </Link>

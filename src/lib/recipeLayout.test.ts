@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { layoutRecipe } from './recipeLayout'
+import { layoutRecipe, panelHeading } from './recipeLayout'
 
 const SCONES = `# Classic Scones
 **Tags:** Brunch, Baking
@@ -107,6 +107,40 @@ describe('layoutRecipe', () => {
 
   it('does not treat a sentence containing a link as a source button', () => {
     expect(layoutRecipe('# T\n## Notes\nSee [this](https://example.com) first.\n').sections[0].html).not.toContain('prose-link')
+  })
+
+  const history = (rows: string) =>
+    layoutRecipe(`# T\n## Version History\n| version | date | message |\n| --- | --- | --- |\n${rows}\n`).record
+
+  it('reads the date kept and the source from the oldest history entry', () => {
+    const record = history(
+      '| v2 | 2026-07-01 | Less sugar |\n| v1 | 2026-06-08 | Based on CupcakeJemma (https://example.com/watch?v=1) |',
+    )
+    expect(record).toEqual({ added: '2026-06-08', source: { name: 'CupcakeJemma', url: 'https://example.com/watch?v=1' } })
+  })
+
+  it('reads a source written as a markdown link, and a link with brackets in it', () => {
+    expect(history('| v1 | 2026-06-08 | Based on [Jemma](https://example.com/a) |').source)
+      .toEqual({ name: 'Jemma', url: 'https://example.com/a' })
+    expect(history('| v1 | 2026-06-08 | Basé sur Wiki (https://example.com/Scone_(food)) |').source)
+      .toEqual({ name: 'Wiki', url: 'https://example.com/Scone_(food)' })
+  })
+
+  it('leaves the date and source empty when the file does not have them', () => {
+    expect(history('| v1 | | Based on my own notes |')).toEqual({ added: '', source: null })
+    expect(layoutRecipe('# T\n## Steps\n1. Stir\n').record).toEqual({ added: '', source: null })
+  })
+
+  it('keeps the history heading apart from its table', () => {
+    const [section] = layoutRecipe(SCONES).sections.filter((s) => s.isHistory)
+    expect(section.heading).toBe('Version History')
+    expect(section.body).toContain('<table>')
+    expect(section.body).not.toContain('<h2>')
+  })
+
+  it('shortens the panel heading only when there is a single ingredient list', () => {
+    expect(panelHeading('Ingredients of the Scone Dough', 1)).toBe('Ingredients')
+    expect(panelHeading('Ingredients of the Scone Dough', 2)).toBe('Ingredients of the Scone Dough')
   })
 
   it('keeps a metadata-looking line it does not know in the intro', () => {

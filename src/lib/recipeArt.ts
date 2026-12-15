@@ -23,7 +23,7 @@ const KEYWORD_ART: Record<string, string> = {
   fish: fishImg,
   garlic: garlicImg,
 }
-const TINTS = ['var(--gold-200)', 'var(--green-200)', 'var(--gold-100)', 'var(--green-100)']
+const TINTS = ['var(--lime-200)', 'var(--green-200)', 'var(--lime-100)', 'var(--green-100)']
 
 function hash(s: string): number {
   let h = 7
@@ -33,7 +33,8 @@ function hash(s: string): number {
 
 /** Felt illustration for a recipe with no photo — same slug, same art. */
 export function recipeArt(slug: string): { src: string; tint: string; rotate: number } {
-  const h = hash(slug)
+  // Seeded with the recipe's route: the picture the shelf has always shown, now on the page too
+  const h = hash(`/recipe/${slug}`)
   const keyword = Object.keys(KEYWORD_ART).find((k) => slug.includes(k))
   return {
     src: keyword ? KEYWORD_ART[keyword] : ART[h % ART.length],
