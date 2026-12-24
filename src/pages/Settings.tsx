@@ -1,16 +1,14 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { Shell } from '../components/layout/Shell'
+import { BackLink } from '../components/layout/BackLink'
 import { Header } from '../components/layout/Header'
 import { Card } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
-import { Input } from '../components/ui/Input'
+import { ClaudeKeyForm } from '../components/settings/ClaudeKeyForm'
+import { ConnectGitHubForm } from '../components/settings/ConnectGitHubForm'
 import { ThemePicker } from '../components/settings/ThemePicker'
 import { useGitHub } from '../hooks/useGitHub'
 import { REPO_URL } from '../lib/repo'
 import shelfConfig from '../shelf.json'
-import BackIcon from '../assets/icons/back.svg?react'
-import GitHubIcon from '../assets/icons/github.svg?react'
 
 function ConnectedSection({ username, onDisconnect }: { username: string; onDisconnect: () => void }) {
   const repoUrl = `https://github.com/${username}/commeat-${username}`
@@ -53,67 +51,11 @@ function ConnectedSection({ username, onDisconnect }: { username: string; onDisc
   )
 }
 
-function DisconnectedSection() {
-  const { connect } = useGitHub()
-  const [token, setToken] = useState('')
-  const [connecting, setConnecting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function handleConnect() {
-    const trimmed = token.trim()
-    if (!trimmed) return
-    setConnecting(true)
-    setError(null)
-    try {
-      await connect(trimmed)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Connection failed. Check your token and try again.')
-    } finally {
-      setConnecting(false)
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-5">
-      <p style={{ fontSize: 'var(--t-body)', color: 'var(--text-secondary)', lineHeight: 'var(--lh-body)', margin: 0 }}>
-        Connect a GitHub account to sync your recipes as Markdown files in a public repo.
-        Your recipes live in your account — Commeat just commits them.
-      </p>
-
-      <div className="flex flex-col gap-3">
-        <Input
-          label="GitHub Personal Access Token"
-          type="password"
-          placeholder="ghp_…"
-          value={token}
-          onChange={(e) => setToken(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') handleConnect() }}
-          error={error ?? undefined}
-          autoComplete="off"
-        />
-        <p className="hint">
-          Needs <code style={{ fontFamily: 'monospace', background: 'var(--bg-surface)', padding: '1px 5px', borderRadius: 'var(--r-sm)' }}>repo</code> scope.
-          GitHub → Settings → Developer settings → Personal access tokens.
-        </p>
-      </div>
-
-      <Button
-        variant="primary"
-        onClick={handleConnect}
-        disabled={!token.trim() || connecting}
-      >
-        <GitHubIcon />
-        {connecting ? 'Connecting…' : 'Connect GitHub'}
-      </Button>
-    </div>
-  )
-}
-
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return <h2 className="t-h3">{children}</h2>
 }
 
-function ReadOnlyField({ label, value, href }: { label: string; value: string; href?: string }) {
+function ReadOnlyField({ label, value, href, tag }: { label: string; value: string; href?: string; tag?: string }) {
   return (
     <div className="flex flex-col gap-1">
       <span className="label">{label}</span>
@@ -122,22 +64,13 @@ function ReadOnlyField({ label, value, href }: { label: string; value: string; h
           {value}
         </a>
       ) : (
-        <span style={{ fontSize: 'var(--t-body)', color: 'var(--text-primary)' }}>{value}</span>
+        <span className="flex flex-wrap items-center gap-3" style={{ fontSize: 'var(--t-body)', color: 'var(--text-primary)' }}>
+          {value}
+          {tag && <span className="hash">{tag}</span>}
+        </span>
       )}
     </div>
   )
-}
-
-const backLinkStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '6px',
-  fontSize: 'var(--t-small)',
-  color: 'var(--text-secondary)',
-  textDecoration: 'none',
-  minHeight: '44px',
-  padding: '0 4px',
-  transition: 'color var(--t-fast) var(--ease)',
 }
 
 export function Settings() {
@@ -146,14 +79,18 @@ export function Settings() {
   return (
     <Shell>
       <Header
-        left={
-          <Link to="/" style={backLinkStyle}>
-            <BackIcon />Shelf
-          </Link>
-        }
+        left={<BackLink>Shelf</BackLink>}
       />
 
       <main className="max-w-xl mx-auto px-4 py-10 flex flex-col gap-10" style={{ paddingLeft: '1.5rem', paddingRight: '1.5rem' }}>
+
+        {/* Theme */}
+        <section className="flex flex-col gap-4">
+          <SectionHeading>Theme</SectionHeading>
+          <Card className="p-6">
+            <ThemePicker />
+          </Card>
+        </section>
 
         {/* GitHub */}
         <section className="flex flex-col gap-4">
@@ -162,7 +99,7 @@ export function Settings() {
             {isConnected && username ? (
               <ConnectedSection username={username} onDisconnect={disconnect} />
             ) : (
-              <DisconnectedSection />
+              <ConnectGitHubForm />
             )}
           </Card>
           <Card className="p-6">
@@ -174,18 +111,20 @@ export function Settings() {
           </Card>
         </section>
 
-        {/* Shelf configuration */}
+        {/* Claude — recipe import */}
         <section className="flex flex-col gap-4">
-          <SectionHeading>Shelf</SectionHeading>
-          <Card className="p-6 flex flex-col gap-6">
+          <SectionHeading>Recipe import</SectionHeading>
+          <Card className="p-6">
+            <ClaudeKeyForm />
+          </Card>
+        </section>
 
-            <ThemePicker />
-
-            <div className="flex gap-8" style={{ borderTop: '1px solid var(--border-default)', paddingTop: 'var(--sp-5)' }}>
-              <ReadOnlyField label="Card layout" value="Portrait" />
-              <ReadOnlyField label="Print format" value="A5" />
-            </div>
-
+        {/* Layout and print — fixed for now */}
+        <section className="flex flex-col gap-4">
+          <SectionHeading>Layout and print</SectionHeading>
+          <Card className="p-6 flex flex-wrap gap-x-12 gap-y-6">
+            <ReadOnlyField label="Card layout" value="Portrait" />
+            <ReadOnlyField label="Print format" value="A5" tag="Not yet available" />
           </Card>
         </section>
 

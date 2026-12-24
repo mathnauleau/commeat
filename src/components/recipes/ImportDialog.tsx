@@ -1,8 +1,10 @@
 import { useState, useRef, useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import { Dialog } from '../ui/Dialog'
 import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { Textarea } from '../ui/Textarea'
+import { useClaudeKey } from '../../hooks/useClaudeKey'
 import { extractFromUrl, extractFromText, extractFromImage } from '../../lib/extractor'
 
 interface ImportDialogProps {
@@ -47,6 +49,7 @@ function ExtractionSkeleton() {
 }
 
 export function ImportDialog({ open, onClose, saveFile }: ImportDialogProps) {
+  const { apiKey } = useClaudeKey()
   const fileRef = useRef<HTMLInputElement>(null)
 
   const [step, setStep] = useState<Step>(1)
@@ -72,16 +75,17 @@ export function ImportDialog({ open, onClose, saveFile }: ImportDialogProps) {
   function handleClose() { onClose(); reset() }
 
   const extract = useCallback(async () => {
+    if (!apiKey) return
     setExtracting(true)
     setError(null)
     try {
       let md: string
       if (file) {
-        md = await extractFromImage(file)
+        md = await extractFromImage(file, apiKey)
       } else if (/^https?:\/\//i.test(rawInput.trim())) {
-        md = await extractFromUrl(rawInput.trim())
+        md = await extractFromUrl(rawInput.trim(), apiKey)
       } else {
-        md = await extractFromText(rawInput)
+        md = await extractFromText(rawInput, apiKey)
       }
       setMarkdown(md)
       setStep(2)
@@ -90,7 +94,7 @@ export function ImportDialog({ open, onClose, saveFile }: ImportDialogProps) {
     } finally {
       setExtracting(false)
     }
-  }, [rawInput, file])
+  }, [rawInput, file, apiKey])
 
   const enterManually = useCallback(() => {
     setError(null)
@@ -126,6 +130,16 @@ export function ImportDialog({ open, onClose, saveFile }: ImportDialogProps) {
         <div className="flex flex-col gap-5">
           {extracting ? (
             <ExtractionSkeleton />
+          ) : !apiKey ? (
+            <>
+              <p className="t-body" style={{ color: 'var(--text-secondary)' }}>
+                With a Claude API key, you can import a recipe from a link, pasted text or a photo. Without one, you can still write it out yourself.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Link to="/settings" className="btn btn-primary min-h-11 no-underline">Add a key in Settings</Link>
+                <Button variant="ghost" onClick={enterManually}>Enter manually</Button>
+              </div>
+            </>
           ) : (
             <>
               <Textarea
@@ -207,7 +221,7 @@ export function ImportDialog({ open, onClose, saveFile }: ImportDialogProps) {
             value={markdown}
             onChange={(e) => setMarkdown(e.target.value)}
             rows={Math.max(16, markdown.split('\n').length + 2)}
-            style={{ fontFamily: 'monospace', fontSize: '0.875rem', lineHeight: 1.6 }}
+            style={{ fontFamily: 'var(--font-mono)', fontSize: '0.875rem', lineHeight: 1.6 }}
           />
           <div
             className="flex gap-3 pt-2"

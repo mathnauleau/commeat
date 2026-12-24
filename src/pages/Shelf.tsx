@@ -60,7 +60,7 @@ function SkeletonCard() {
 
 function ShelfSkeleton() {
   return (
-    <div className="recipe-grid gap-5 sm:gap-8" aria-label="Loading recipes…" aria-busy="true">
+    <div className="recipe-grid gap-3 sm:gap-4" aria-label="Loading recipes…" aria-busy="true">
       {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
     </div>
   )
@@ -155,8 +155,8 @@ export function Shelf() {
         right={<ShelfActions signedIn={Boolean(token)} onAdd={() => setImportOpen(true)} />}
       />
 
-      {/* Signed in, leave room to scroll the last card clear of the floating add button */}
-      <main className={`max-w-6xl mx-auto px-5 sm:px-10 pt-5 ${token ? 'pb-28' : 'pb-12'}`}>
+      {/* Leave room to scroll the last card clear of the floating add button */}
+      <main className="max-w-6xl mx-auto px-5 sm:px-10 pt-8 pb-28">
         {loading ? (
           <ShelfSkeleton />
         ) : error && cards.length === 0 ? (
@@ -196,7 +196,7 @@ export function Shelf() {
                 </Button>
               </div>
             ) : (
-              <div className="recipe-grid gap-5 sm:gap-8">
+              <div className="recipe-grid gap-3 sm:gap-4">
                 {filteredCards.map((card) => (
                   <RecipeCard
                     key={card.path}

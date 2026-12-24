@@ -4,7 +4,9 @@
    ============================================================================ */
 
 /* Fonts — must precede all other statements */
-@import url("https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=Tenor+Sans&family=Newsreader:ital,opsz,wght@1,6..72,400&family=IBM+Plex+Mono:wght@400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,300..400&family=IBM+Plex+Mono:wght@400;600&display=swap");
+/* Inter from its own package: Google's copy drops the alternate letters --font-features asks for */
+@import "inter-ui/inter-variable-latin.css";
 /* Tailwind (must come first so our rules can override it) */
 @import "tailwindcss";
 
@@ -17,7 +19,7 @@
 
 #root {
   min-height: 100dvh;
-  overflow-x: clip; /* the chip row and tilted cards never make the page scroll sideways */
+  overflow-x: clip; /* the chip row and enlarged cards never make the page scroll sideways */
 }
 
 @utility recipe-grid {
@@ -68,8 +70,8 @@
 
 /* h3 — sub-section or prep name: "For the sauce", "Day before" */
 .prose h3 {
-  font: italic 400 22px/1.28 var(--font-serif);
-  -webkit-text-stroke: 0;
+  font: italic 300 22px/1.28 var(--font-serif);
+  letter-spacing: -0.01em;
   color: var(--green-800);
   padding-bottom: var(--sp-5);
 }
@@ -230,7 +232,7 @@
   border-radius: 0 0 var(--r-2xl) var(--r-2xl);
 }
 .prose .prose-label strong {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* A lone link — usually the recipe's source */
@@ -265,7 +267,7 @@
 
 /* code/pre — quiet aside, not a feature */
 .prose code {
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: var(--t-caption);
   color: var(--green-300);
   background: var(--bg-surface-raised);
@@ -292,6 +294,84 @@
 /* ----------------------------------------------------------------------------
    RECIPE PAGE — the recipe card opened out, ingredients beside steps, history below
    ---------------------------------------------------------------------------- */
+/* Preview / Markdown: two halves of one pill */
+.view-switch {
+  display: inline-flex;
+  height: 44px; /* level with the header buttons */
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--segment-bg);
+}
+.view-switch-option {
+  position: relative; /* anchors the visually hidden radio and the tap area */
+  display: inline-flex;
+  align-items: center;
+  padding: 0 11px; /* leaves room for the button beside it on a phone */
+  border-radius: var(--r-pill);
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+/* Taps count over the full height of the pill, not just the inner half */
+.view-switch-option::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+@media (min-width: 40rem) {
+  .view-switch-option {
+    padding: 0 16px;
+  }
+}
+.view-switch-option:hover {
+  color: var(--text-primary);
+}
+.view-switch-option:has(input:checked) {
+  background: var(--segment-active);
+  color: var(--text-primary);
+}
+.view-switch-option:has(input:focus-visible) {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+/* The file as written: numbers sit in the margin and stay out of a copied selection */
+.recipe-source {
+  margin: 0;
+  padding: var(--sp-5) var(--sp-4);
+  font: var(--ts-mono);
+  color: var(--text-primary);
+  counter-reset: line;
+}
+.recipe-source code {
+  font: inherit;
+}
+.source-line {
+  display: block;
+  position: relative;
+  min-height: 1.6em; /* empty lines keep their height */
+  padding-left: 44px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.source-line::before {
+  counter-increment: line;
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  width: 28px;
+  text-align: right;
+  font-weight: 400;
+  color: var(--neutral-300);
+}
+.source-line.is-heading {
+  font-weight: 600;
+}
+
 .sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -327,8 +407,7 @@
   gap: 0 var(--sp-3);
   border-bottom: 1px solid var(--text-primary);
   font: var(--ts-label);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  letter-spacing: var(--track-label);
   color: var(--neutral-300);
 }
 .sheet-top a {
@@ -336,7 +415,6 @@
   align-items: center;
   min-height: 44px;
   margin-left: auto; /* stays on the right when there is no date beside it */
-  text-transform: none;
   text-decoration: none;
   color: inherit;
   overflow-wrap: anywhere;
@@ -351,6 +429,7 @@
 .sheet-after {
   font-family: var(--font-serif);
   font-style: italic;
+  font-weight: 300;
   font-size: 22px;
   line-height: 1.35;
 }

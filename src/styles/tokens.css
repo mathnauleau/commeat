@@ -10,7 +10,7 @@
    ---------------------------------------------------------------------------- */
 :root {
   /* — Palette: Forest & Lime — */
-  --forest: #1c3a13; /* text, nav, active states, primary actions */
+  --forest: #081f1c; /* text, nav, active states, primary actions */
   --lime: #d3fa99; /* highlights on forest */
   --leaf: #5f8f2a; /* bullets, small accents */
   --paper: #eeeee9; /* page ground, so white cards stand out */
@@ -29,7 +29,7 @@
   --green-200: #e3e8da; /* card art tint */
   --green-300: #46533f; /* secondary text */
   --green-500: var(--forest);
-  --green-700: #132a0d;
+  --green-700: #17403a; /* hover: lifts, as forest is nearly black */
   --green-800: var(--forest);
   --lime-100: #eefbd8;
   --lime-200: #e2f7bd;
@@ -37,11 +37,18 @@
   --clay-700: #9a3b26; /* error text */
 
   /* — Typography — */
-  --font-display: "Tenor Sans", "Inter", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
+  --font-display: "InterVariable", system-ui, sans-serif;
+  --font-body: "InterVariable", system-ui, sans-serif;
   --font-serif: "Newsreader", Georgia, "Times New Roman", serif; /* italic accents */
   --font-mono: "IBM Plex Mono", ui-monospace, "Courier New", monospace; /* labels */
-  --display-stroke: 0.032em; /* Tenor Sans has one weight: the outline makes it bold */
+  /* Titles are light and tight; the bigger the title, the tighter the letters */
+  --fw-display: 300;
+  --fw-title: 350;
+  --track-display: -0.035em;
+  --track-title: -0.015em;
+  --track-label: 0.015em;
+  /* Inter's alternate letters: single-storey a, open digits, straight l */
+  --font-features: "cv03", "cv04", "cv09", "cv11";
 
   /* type scale (px) / line-height — raw dimensions, used for single-axis overrides */
   --t-display: 56px;
@@ -66,10 +73,10 @@
   --lh-meta: 1.4;
 
   /* text styles — composite font shorthand: weight size/lh family */
-  --ts-display: 400 56px/1.04 var(--font-display);
-  --ts-h1: 400 40px/1.1 var(--font-display);
-  --ts-h2: 400 30px/1.2 var(--font-display);
-  --ts-h3: 400 23px/1.28 var(--font-display);
+  --ts-display: var(--fw-display) 56px/1.04 var(--font-display);
+  --ts-h1: var(--fw-display) 40px/1.1 var(--font-display);
+  --ts-h2: var(--fw-title) 30px/1.2 var(--font-display);
+  --ts-h3: var(--fw-title) 23px/1.28 var(--font-display);
   --ts-lead: 400 20px/1.55 var(--font-body);
   --ts-body: 400 17px/1.62 var(--font-body);
   --ts-small: 400 15px/1.5 var(--font-body);
@@ -77,7 +84,7 @@
   --ts-meta: 600 12px/1.4 var(--font-body);
   --ts-label: 400 12px/1.4 var(--font-mono);
   --ts-mono: 400 13px/1.6 var(--font-mono);
-  --ts-quote: italic 400 21px/1.45 var(--font-serif);
+  --ts-quote: italic 300 21px/1.45 var(--font-serif);
 
   /* — Spacing (4-based) — */
   --sp-1: 4px;
@@ -102,7 +109,7 @@
   /* — Elevation (cards are flat with a line; only floating things cast a shadow) — */
   --e-1: none;
   --e-2: none;
-  --e-3: 0 12px 30px rgba(28, 58, 19, 0.14);
+  --e-3: 0 12px 30px rgba(8, 31, 28, 0.14);
   --e-fab: 0 10px 24px rgba(0, 0, 0, 0.28);
 
   /* — Motion (subtle, purposeful) — */
@@ -113,7 +120,7 @@
   --t-slow: 320ms;
 
   /* — Focus — */
-  --ring: 0 0 0 3px rgba(28, 58, 19, 0.35);
+  --ring: 0 0 0 3px rgba(8, 31, 28, 0.35);
 
   /* ==========================================================================
      SEMANTIC TOKENS
@@ -125,7 +132,7 @@
   --bg-surface-raised: var(--white);
   --bg-hover: #dde1d3;
   --bg-frosted: rgba(238, 238, 233, 0.95);
-  --overlay-bg: rgba(28, 58, 19, 0.72);
+  --overlay-bg: rgba(8, 31, 28, 0.72);
 
   /* Content */
   --text-primary: var(--neutral-900);
@@ -139,7 +146,7 @@
 
   /* Primary action — CTA, commit button */
   --action-primary-default: var(--forest);
-  --action-primary-hover: #2d5420;
+  --action-primary-hover: var(--green-700);
 
   /* Secondary action — ghost, cancel */
   --action-secondary-default: var(--bg-surface-raised);
@@ -193,7 +200,7 @@
   --check-border: var(--forest);
 
   /* Feature panel — ingredients and version history stay deep green in both themes */
-  --panel-bg: #1c3a13;
+  --panel-bg: var(--forest);
   --panel-text: #fcfcf7;
   --panel-muted: #c3ceb8;
   --panel-accent: #d3fa99;
@@ -204,6 +211,10 @@
   /* Screen-awake switch, off state */
   --switch-off-bg: var(--panel-bg);
   --switch-off-border: var(--panel-bg);
+
+  /* Preview / Markdown switcher: the selected half is the lighter one in both themes */
+  --segment-bg: var(--bg-hover);
+  --segment-active: var(--bg-surface-raised);
 
   /* Recipe details */
   --card-border: var(--neutral-200);
@@ -221,13 +232,14 @@
   color-scheme: dark;
 
   /* — Palette: Dusk — */
-  --night: #11200c; /* page ground */
-  --moss: #1b3014; /* inputs, code */
-  --lamplit: #182b11; /* cards, raised panels */
-  --fern: #34492b; /* lines */
-  --toasted: #c3ceb8; /* secondary text */
-  --ash: #a9b79d; /* captions, metadata */
-  --moonlight: #f4f6ea; /* text */
+  --night: #021010; /* page ground */
+  --moss: #133129; /* tags, ingredients panel */
+  --lamplit: #081f1c; /* cards, inputs, buttons */
+  --fern: #224b40; /* lines, hover */
+  --lichen: #406d61; /* control outlines, logo leaf */
+  --toasted: #bdd2c9; /* secondary text */
+  --ash: #9ab5aa; /* captions, metadata */
+  --moonlight: #eef6f1; /* text */
   --leaf: #a8d46a;
 
   /* — Primitives, remapped — */
@@ -238,13 +250,13 @@
   --neutral-300: var(--ash);
   --neutral-900: var(--moonlight);
   --green-100: var(--moss);
-  --green-200: #223a19;
+  --green-200: var(--moss);
   --green-300: var(--toasted);
   --green-500: var(--moonlight);
   --green-700: var(--moonlight);
   --green-800: var(--moonlight);
-  --lime-100: #263d16;
-  --lime-200: #2d4819;
+  --lime-100: var(--moss);
+  --lime-200: var(--fern);
   --clay-100: #3a241d;
   --clay-700: #f0a38c;
 
@@ -253,10 +265,10 @@
   --ring: 0 0 0 3px rgba(211, 250, 153, 0.4);
 
   /* — Semantic — */
-  --bg-hover: #2a4520;
-  --bg-frosted: rgba(17, 32, 12, 0.95);
+  --bg-hover: var(--fern);
+  --bg-frosted: rgba(2, 16, 16, 0.95);
   --overlay-bg: rgba(0, 0, 0, 0.6);
-  --text-inverse: #16290f;
+  --text-inverse: var(--night);
   --text-link: var(--lime);
   --action-primary-default: var(--lime);
   --action-primary-hover: #c2ee7c;
@@ -265,13 +277,17 @@
   --focus-color: var(--lime);
 
   --selected-bg: var(--lime);
-  --selected-text: #16290f;
+  --selected-text: var(--night);
   --check-border: var(--ash);
   --switch-off-bg: var(--moss);
-  --switch-off-border: var(--ash);
+  --switch-off-border: var(--lichen);
+  --segment-bg: var(--lamplit);
+  --segment-active: var(--fern);
+  --panel-bg: var(--moss); /* a step above the cards */
+  --panel-muted: var(--toasted);
   --photo-filter: brightness(0.92); /* no glare at night */
   --logo-wordmark: var(--moonlight);
-  --logo-leaf-from: #6e9a3a;
+  --logo-leaf-from: var(--lichen);
   --logo-leaf-to: var(--lime);
 }
 
@@ -282,8 +298,8 @@
    directly. Only non-color utilities (fonts, radius) need @theme.
    ---------------------------------------------------------------------------- */
 @theme {
-  --font-display: "Tenor Sans", "Inter", system-ui, sans-serif;
-  --font-body: "Inter", system-ui, sans-serif;
+  --font-display: "InterVariable", system-ui, sans-serif;
+  --font-body: "InterVariable", system-ui, sans-serif;
 
   --radius-sm: 0.25rem; /* 4px */
   --radius-md: 0.5rem; /* 8px */

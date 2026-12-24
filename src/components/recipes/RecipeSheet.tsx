@@ -1,4 +1,5 @@
 import type { RecipeLayout } from '../../lib/recipeLayout'
+import { formatDate } from '../../lib/formatDate'
 import { Tag } from '../ui/Tag'
 import { RecipePhoto } from './RecipePhoto'
 import ClockIcon from '../../assets/icons/clock.svg?react'
@@ -19,7 +20,7 @@ export function RecipeSheet({ layout, slug, fileUrl }: RecipeSheetProps) {
       <RecipePhoto className="card-media sheet-media" src={layout.image?.src} alt={layout.image?.alt} slug={slug} />
       <div className="sheet-text">
         <div className="sheet-top">
-          {added && <span>Kept {added}</span>}
+          {added && <span>Discovered on {formatDate(added)}</span>}
           <a href={fileUrl} target="_blank" rel="noopener noreferrer">{slug}.md ↗</a>
         </div>
         <h1>{layout.title}</h1>

@@ -10,26 +10,23 @@ export function ThemePicker() {
   const { theme, setTheme } = useThemeStore()
 
   return (
-    <div className="flex flex-col gap-3">
-      <span className="label" id="theme-label">Theme</span>
-      <div className="flex flex-wrap gap-2" role="group" aria-labelledby="theme-label">
-        {THEMES.map(({ name, label, hint }) => {
-          const active = theme === name
-          return (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={active}
-              className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ borderRadius: 'var(--r-md)', gap: '6px' }}
-              onClick={() => setTheme(name)}
-            >
-              {label}
-              <span className="t-caption" style={{ color: 'inherit', opacity: 0.75 }}>{hint}</span>
-            </button>
-          )
-        })}
-      </div>
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Theme">
+      {THEMES.map(({ name, label, hint }) => {
+        const active = theme === name
+        return (
+          <button
+            key={name}
+            type="button"
+            aria-pressed={active}
+            className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
+            style={{ borderRadius: 'var(--r-md)', gap: '6px' }}
+            onClick={() => setTheme(name)}
+          >
+            {label}
+            <span className="t-caption" style={{ color: 'inherit', opacity: 0.75 }}>{hint}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }

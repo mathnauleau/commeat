@@ -1,5 +1,40 @@
 # Changelog
 
+## [v1.5] — Dusk, recipe import & a new look · 2026-12-24
+
+A calmer, greener Commeat, with recipe import you can switch on yourself.
+
+### Added
+
+- **Recipe import with your own Claude key** — Add a Claude API key in Settings, then import a recipe from a link, pasted text or a photo and review it before you commit. The key is checked before it is saved, and stays in your browser.
+- **Preview / Markdown switcher** — See any recipe as a finished page or as the file behind it. While editing, Preview shows your draft before you commit.
+- **Dusk theme** — The same cookbook with the lights low, in deep forest greens.
+- **Always on** — Keep the screen awake while you cook.
+- **Full screen on tablets** — Prop the recipe up without the browser around it.
+- **Tickable ingredients** — Check things off as you go.
+
+### Changed
+
+- **New look** — Light Inter titles, Newsreader italics and IBM Plex Mono labels, on a deeper forest green.
+- **Recipe pages** — Ingredients sit beside the steps, version history has its own band, and the date reads "Discovered on Nov 10th, 2026".
+- **Shelf** — Cards sit closer together and lift gently on hover. Tags are picked one at a time.
+- **Adding a recipe** — The + button is there for everyone. Signed out, it asks you to connect GitHub first.
+- **Settings** — Reordered into Theme, GitHub, Recipe import, and Layout and print.
+- **Faster browsing** — Recipes are cached, and reading a public cookbook uses fewer GitHub requests.
+
+### Fixed
+
+- A recipe page shows your changes right after a commit, without a reload.
+- Import uses a current Claude model; the previous one has been retired.
+- A link that cannot be opened now shows an error instead of a guessed recipe.
+- GitHub rate limits and read failures are explained clearly.
+
+### Removed
+
+- Sorting recipes by prep time.
+
+---
+
 ## [v1.3] — Filter bar, prep time & CSS cleanup · 2026-06-12
 
 ### Added

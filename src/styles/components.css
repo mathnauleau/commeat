@@ -19,6 +19,7 @@ body {
   background: var(--neutral-100);
   color: var(--green-800);
   font: var(--ts-body);
+  font-feature-settings: var(--font-features);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -28,12 +29,10 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--fw-title);
   color: var(--green-800);
   margin: 0;
-  letter-spacing: 0.008em;
 }
-/* Tenor Sans has one weight: the outline makes titles bold */
 h1,
 h2,
 h3,
@@ -41,8 +40,13 @@ h3,
 .t-h1,
 .t-h2,
 .t-h3 {
-  -webkit-text-stroke: var(--display-stroke) currentColor;
-  letter-spacing: 0.008em;
+  letter-spacing: var(--track-title);
+}
+h1,
+.t-display,
+.t-h1 {
+  font-weight: var(--fw-display);
+  letter-spacing: var(--track-display);
 }
 p {
   margin: 0;
@@ -167,6 +171,15 @@ a:hover {
   color: var(--green-800);
 }
 
+/* Plain text until hovered; the negative margin keeps the arrow on the page's left edge */
+.back-link {
+  flex: none;
+  min-height: 44px;
+  margin-left: -10px;
+  padding: 0 16px 0 10px;
+  font-weight: 400;
+}
+
 .btn-destructive {
   background: var(--action-destructive-default);
   color: var(--action-destructive-text);
@@ -214,7 +227,7 @@ a:hover {
 }
 .label {
   font: var(--ts-label);
-  letter-spacing: 0.05em;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--green-300);
 }
@@ -365,43 +378,6 @@ a:hover {
 .filter-chip:has(input:focus-visible) {
   outline: 2px solid var(--focus-color);
   outline-offset: 2px;
-}
-
-/* mobile menu (Shelf) */
-.menu-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  z-index: 20;
-  width: 240px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--sp-2);
-  border-radius: var(--r-xl);
-  background: var(--white);
-  box-shadow: var(--e-3);
-}
-.menu-item {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  min-height: 48px;
-  padding: 0 14px;
-  border-radius: var(--r-pill);
-  font-size: var(--t-body);
-  font-weight: 500;
-  color: var(--text-primary);
-  text-decoration: none;
-}
-.menu-item:hover {
-  background: var(--neutral-100);
-  color: var(--text-primary);
-}
-.menu-item svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
 }
 
 /* toggle */
@@ -558,14 +534,19 @@ a:hover {
 }
 
 .card-hover {
-  transition: transform var(--t-slow) var(--ease-out);
+  transition:
+    transform 500ms var(--ease-out),
+    box-shadow 500ms var(--ease-out);
   &:hover {
     color: var(--text-primary);
   }
-  /* Touch screens keep :hover after a tap, which left the card tilted on the way to the recipe */
+  /* Touch screens keep :hover after a tap, which left the card enlarged on the way to the recipe */
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      transform: rotate(2.5deg);
+      transform: scale(1.02);
+      box-shadow:
+        inset 0 0 0 1px var(--card-border),
+        var(--e-3);
     }
   }
   &:focus-visible {
@@ -607,13 +588,14 @@ a:hover {
   align-self: center;
   gap: 4px;
   font: var(--ts-label);
-  letter-spacing: 0.05em;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
 }
 .card-kind {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 16px;
+  font-weight: 300;
+  font-size: 17px;
 }
 
 /* Photos sit quietly next to the felt illustrations */
@@ -648,7 +630,7 @@ a:hover {
 
 .hash {
   font: var(--ts-label);
-  letter-spacing: 0.05em;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--green-300);
   background: var(--neutral-100);
@@ -670,7 +652,7 @@ a:hover {
   background: var(--green-100);
   color: var(--green-800);
   font: var(--ts-label);
-  letter-spacing: 0.05em;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   padding: 6px 14px;
   border-radius: var(--r-pill);

@@ -1,21 +1,25 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { Shell } from '../components/layout/Shell'
+import { BackLink } from '../components/layout/BackLink'
 import { Header } from '../components/layout/Header'
 import { CommitBar } from '../components/recipes/CommitBar'
 import { ReadProblemNotice } from '../components/recipes/ReadProblemNotice'
 import { AlwaysOnToggle } from '../components/recipes/AlwaysOnToggle'
 import { FullscreenButton } from '../components/recipes/FullscreenButton'
+import { RecipeEditor } from '../components/recipes/RecipeEditor'
+import { RecipeSource } from '../components/recipes/RecipeSource'
 import { RecipeView } from '../components/recipes/RecipeView'
+import { ViewSwitch } from '../components/recipes/ViewSwitch'
 import { IconButton } from '../components/ui/IconButton'
 import { Button } from '../components/ui/Button'
-import { Textarea } from '../components/ui/Textarea'
 import { Dialog } from '../components/ui/Dialog'
+import { useDraftPreview } from '../hooks/useDraftPreview'
 import { useGitHubFiles } from '../hooks/useGitHubFiles'
 import { useGitHubStore } from '../store/github'
 import { toReadProblem, type ReadProblem } from '../lib/github'
 import { REPO_URL } from '../lib/repo'
-import BackIcon from '../assets/icons/back.svg?react'
+import type { RecipeViewMode } from '../types'
 import EditIcon from '../assets/icons/edit.svg?react'
 import GitHubIcon from '../assets/icons/github.svg?react'
 
@@ -39,8 +43,10 @@ export function Recipe() {
   const [attempt, setAttempt] = useState(0)
   const [fetching, setFetching] = useState(true)
 
+  const [view, setView] = useState<RecipeViewMode>('preview')
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
+  const draftPreview = useDraftPreview(draft, originalPath, editing && view === 'preview', resolveImages)
   const [confirming, setConfirming] = useState(false)
   const [commitMessage, setCommitMessage] = useState('')
   const [saving, setSaving] = useState(false)
@@ -70,6 +76,7 @@ export function Recipe() {
   const enterEdit = useCallback(() => {
     setDraft(markdown)
     setEditing(true)
+    setView('markdown')
     setConfirming(false)
     setCommitMessage('')
   }, [markdown])
@@ -77,6 +84,7 @@ export function Recipe() {
   const cancelEdit = useCallback(() => {
     setDraft('')
     setEditing(false)
+    setView('preview')
     setConfirming(false)
     setCommitMessage('')
   }, [])
@@ -93,8 +101,10 @@ export function Recipe() {
         navigate(`/recipe/${newSlug}`, { replace: true })
       } else {
         setMarkdown(draft)
+        setRenderedMarkdown(await resolveImages(draft, originalPath))
       }
       setEditing(false)
+      setView('preview')
       setConfirming(false)
       setCommitMessage('')
       setDraft('')
@@ -103,7 +113,7 @@ export function Recipe() {
     } finally {
       setSaving(false)
     }
-  }, [draft, commitMessage, originalPath, saveFile, deleteFile, navigate])
+  }, [draft, commitMessage, originalPath, saveFile, deleteFile, resolveImages, navigate])
 
   const confirmDelete = useCallback(async () => {
     try {
@@ -114,12 +124,7 @@ export function Recipe() {
     }
   }, [originalPath, deleteFile, navigate])
 
-  const crumbs = (
-    <Link to="/" className="btn btn-secondary min-h-11 shrink-0 no-underline">
-      <BackIcon width={18} height={18} />
-      Recipes
-    </Link>
-  )
+  const crumbs = <BackLink>Recipes</BackLink>
 
   if (fetching) {
     return (
@@ -159,18 +164,6 @@ export function Recipe() {
             <div className="flex items-center gap-3">
               <AlwaysOnToggle />
               <FullscreenButton />
-              {!token && (
-                <a
-                  href={REPO_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary min-h-11 no-underline"
-                >
-                  <GitHubIcon width={20} height={20} className="shrink-0" />
-                  <span className="hidden sm:inline">Suggest a change</span>
-                  <span className="sm:hidden">Suggest</span>
-                </a>
-              )}
               {token && (
                 <IconButton label="Edit recipe" variant="default" onClick={enterEdit}>
                   <EditIcon />
@@ -200,28 +193,37 @@ export function Recipe() {
         </div>
       </Dialog>
 
-      {editing ? (
-        <main className="max-w-6xl mx-auto px-5 sm:px-10 pb-14">
-          {saving && (
-            <p className="t-caption" style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>Saving…</p>
-          )}
-          <div className="max-w-3xl mx-auto pt-5">
-            <Textarea
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              rows={Math.max(20, draft.split('\n').length + 4)}
-              style={{ fontFamily: 'monospace', fontSize: '0.875rem', lineHeight: 1.6 }}
-            />
-          </div>
-        </main>
-      ) : (
+      <div className="max-w-6xl mx-auto px-5 sm:px-10 pt-3 flex flex-wrap items-center justify-between gap-2">
+        <ViewSwitch value={view} onChange={setView} />
+        {!token && (
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-secondary min-h-11 no-underline"
+          >
+            <GitHubIcon width={18} height={18} className="shrink-0" />
+            <span className="hidden sm:inline">Suggest a change</span>
+            <span className="sm:hidden">Suggest</span>
+          </a>
+        )}
+      </div>
+
+      {/* Both sides stay mounted, so ticked ingredients and the editor's undo survive a switch */}
+      <div hidden={view !== 'preview'}>
         <RecipeView
-          markdown={renderedMarkdown}
+          markdown={editing ? draftPreview : renderedMarkdown}
           slug={slug}
           fileUrl={repoUrl}
-          onDelete={token ? () => setConfirmingDelete(true) : undefined}
+          onDelete={token && !editing ? () => setConfirmingDelete(true) : undefined}
         />
-      )}
+      </div>
+      <main hidden={view !== 'markdown'} className="max-w-6xl mx-auto px-5 sm:px-10 pt-5 pb-14">
+        {saving && (
+          <p className="t-caption" style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}>Saving…</p>
+        )}
+        {editing ? <RecipeEditor value={draft} onChange={setDraft} /> : <RecipeSource markdown={markdown} />}
+      </main>
     </Shell>
   )
 }
