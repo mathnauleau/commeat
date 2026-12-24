@@ -1,5 +1,13 @@
 # Changelog
 
+## [v1.5.2] — Home Screen icon · 2026-12-24
+
+### Added
+
+- **Home Screen icon** — Add Commeat to the Home Screen of your iPhone or iPad and it now shows the green leaf on forest green. If you already have a shortcut, delete it and add it again to get the new icon.
+
+---
+
 ## [v1.5.1] — Gentler dialogs · 2026-12-24
 
 ### Changed
