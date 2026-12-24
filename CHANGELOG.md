@@ -1,5 +1,18 @@
 # Changelog
 
+## [v1.5.1] — Gentler dialogs · 2026-12-24
+
+### Changed
+
+- **Dialogs** — They open in the middle of the screen, rising gently as they fade in, and leave the same way. The page behind is darker while one is open, and usable again as soon as you close it.
+- **README** — A proper introduction to Commeat: what it does, how to connect GitHub and Claude, how to write a recipe and how to run it locally.
+
+### Fixed
+
+- The import dialog no longer jumps back to its first step while closing.
+
+---
+
 ## [v1.5] — Dusk, recipe import & a new look · 2026-12-24
 
 A calmer, greener Commeat, with recipe import you can switch on yourself.
