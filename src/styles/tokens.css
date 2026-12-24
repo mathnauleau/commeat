@@ -132,7 +132,7 @@
   --bg-surface-raised: var(--white);
   --bg-hover: #dde1d3;
   --bg-frosted: rgba(238, 238, 233, 0.95);
-  --overlay-bg: rgba(8, 31, 28, 0.72);
+  --overlay-bg: rgba(2, 16, 16, 0.86);
 
   /* Content */
   --text-primary: var(--neutral-900);
@@ -267,7 +267,7 @@
   /* — Semantic — */
   --bg-hover: var(--fern);
   --bg-frosted: rgba(2, 16, 16, 0.95);
-  --overlay-bg: rgba(0, 0, 0, 0.6);
+  --overlay-bg: rgba(0, 0, 0, 0.8);
   --text-inverse: var(--night);
   --text-link: var(--lime);
   --action-primary-default: var(--lime);

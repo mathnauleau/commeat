@@ -603,6 +603,42 @@ a:hover {
   filter: var(--photo-filter);
 }
 
+/* Dialogs fade in while rising into place, and leave the same way in reverse */
+.dialog-backdrop {
+  animation: dialog-fade 800ms var(--ease-out);
+}
+.dialog-panel {
+  animation: dialog-rise 800ms var(--ease-out);
+}
+.dialog.is-closing .dialog-backdrop {
+  animation: dialog-fade-out 800ms var(--ease-out) forwards;
+}
+.dialog.is-closing .dialog-panel {
+  animation: dialog-sink 800ms var(--ease-out) forwards;
+}
+@keyframes dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dialog-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes dialog-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dialog-sink {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
 /* ----------------------------------------------------------------------------
    7. CHIPS, BADGES & TAGS
    ---------------------------------------------------------------------------- */
