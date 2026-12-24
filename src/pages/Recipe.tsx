@@ -14,9 +14,10 @@ import { Dialog } from '../components/ui/Dialog'
 import { useGitHubFiles } from '../hooks/useGitHubFiles'
 import { useGitHubStore } from '../store/github'
 import { toReadProblem, type ReadProblem } from '../lib/github'
-import shelfConfig from '../shelf.json'
+import { REPO_URL } from '../lib/repo'
 import BackIcon from '../assets/icons/back.svg?react'
 import EditIcon from '../assets/icons/edit.svg?react'
+import GitHubIcon from '../assets/icons/github.svg?react'
 
 function recipeSlugFromMarkdown(markdown: string): string {
   const title = markdown.match(/^#\s+(.+)/m)?.[1] ?? 'untitled'
@@ -30,7 +31,7 @@ export function Recipe() {
   const { token } = useGitHubStore()
 
   const originalPath = `recipes/${slug}.md`
-  const repoUrl = `https://github.com/mathnauleau/commeat-recipes/tree/main/${originalPath}`
+  const repoUrl = `${REPO_URL}/tree/main/${originalPath}`
 
   const [markdown, setMarkdown] = useState('')
   const [renderedMarkdown, setRenderedMarkdown] = useState('')
@@ -160,11 +161,12 @@ export function Recipe() {
               <FullscreenButton />
               {!token && (
                 <a
-                  href={`https://github.com/${shelfConfig.repoOwner}/${shelfConfig.repoName}/issues/new?title=Suggestion+for+${encodeURIComponent(slug.replace(/-/g, ' '))}&body=I%27d+like+to+suggest+a+change+to+this+recipe.`}
+                  href={REPO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-secondary min-h-11 no-underline"
                 >
+                  <GitHubIcon width={20} height={20} className="shrink-0" />
                   <span className="hidden sm:inline">Suggest a change</span>
                   <span className="sm:hidden">Suggest</span>
                 </a>

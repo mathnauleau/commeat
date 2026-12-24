@@ -15,25 +15,12 @@ import Logo from '../assets/logo.svg?react'
 import SearchIcon from '../assets/icons/search.svg?react'
 import BookIcon from '../assets/icons/book.svg?react'
 
-type SortOrder = 'default' | 'prep-asc' | 'prep-desc'
-
 function pathToSlug(path: string): string {
   return path.replace(/^recipes\//, '').replace(/\.md$/, '')
 }
 
 function deSlugTitle(slug: string): string {
   return slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-}
-
-function parsePrepMinutes(prepTime: string): number {
-  if (!prepTime) return Infinity
-  const hours = prepTime.match(/(\d+)\s*h/i)?.[1]
-  const mins = prepTime.match(/(\d+)\s*m/i)?.[1]
-  if (!hours && !mins) {
-    const num = prepTime.match(/(\d+)/)?.[1]
-    return num ? parseInt(num, 10) : Infinity
-  }
-  return (hours ? parseInt(hours, 10) * 60 : 0) + (mins ? parseInt(mins, 10) : 0)
 }
 
 interface CardInfo {
@@ -105,7 +92,6 @@ export function Shelf() {
   const [importOpen, setImportOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
-  const [sort, setSort] = useState<SortOrder>('default')
 
   const cards = useMemo(
     () => files.map((path) => toCard(path, cachedRecipes[path]?.text)),
@@ -135,14 +121,8 @@ export function Shelf() {
       result = result.filter((c) => c.tags.includes(selectedTag))
     }
 
-    if (sort === 'prep-asc') {
-      result = [...result].sort((a, b) => parsePrepMinutes(a.prepTime) - parsePrepMinutes(b.prepTime))
-    } else if (sort === 'prep-desc') {
-      result = [...result].sort((a, b) => parsePrepMinutes(b.prepTime) - parsePrepMinutes(a.prepTime))
-    }
-
     return result
-  }, [cards, query, selectedTag, sort])
+  }, [cards, query, selectedTag])
 
   // Cards start from filenames; fetchFile fills the cache and the real titles follow
   useEffect(() => {
@@ -185,8 +165,8 @@ export function Shelf() {
           <EmptyState onAdd={() => setImportOpen(true)} />
         ) : (
           <>
-            {/* Filter + Sort bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-5">
+            {/* Filter bar */}
+            <div className="flex mb-5">
               {/* One tag at a time: native radios give arrow-key movement for free */}
               <div className="filterbar" role="radiogroup" aria-label="Filter by tag">
                 {[null, ...allTags].map((tag) => (
@@ -202,17 +182,6 @@ export function Shelf() {
                   </label>
                 ))}
               </div>
-
-              <select
-                className="sort-select"
-                aria-label="Sort recipes"
-                value={sort}
-                onChange={(e) => setSort(e.target.value as SortOrder)}
-              >
-                <option value="default">Default</option>
-                <option value="prep-asc">Prep time: low to high</option>
-                <option value="prep-desc">Prep time: high to low</option>
-              </select>
             </div>
 
             {/* Grid or filter empty state */}

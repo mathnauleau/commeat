@@ -310,7 +310,7 @@ a:hover {
   color: var(--neutral-300);
 }
 
-/* filter chips + sort (Shelf) */
+/* filter chips (Shelf) */
 .filterbar {
   flex: 1;
   min-width: 0;
@@ -327,12 +327,11 @@ a:hover {
 .filterbar::-webkit-scrollbar {
   display: none;
 }
-/* Beside the sort menu from here up, so only the left edge bleeds */
 @media (min-width: 40rem) {
   .filterbar {
-    margin: -4px 0 -4px -40px;
-    padding: 4px 4px 4px 40px;
-    scroll-padding-inline: 40px 4px;
+    margin: -4px -40px;
+    padding: 4px 40px;
+    scroll-padding-inline: 40px;
   }
 }
 .filter-chip {
@@ -363,24 +362,9 @@ a:hover {
   background: var(--selected-bg);
   color: var(--selected-text);
 }
-.filter-chip:has(input:focus-visible),
-.sort-select:focus-visible {
+.filter-chip:has(input:focus-visible) {
   outline: 2px solid var(--focus-color);
   outline-offset: 2px;
-}
-.sort-select {
-  flex: none;
-  height: 40px;
-  padding: 0 16px;
-  border: 0;
-  border-right: var(--sp-4) solid transparent; /* native arrow ignores padding — this insets it */
-  border-radius: var(--r-pill);
-  font-family: var(--font-body);
-  font-size: var(--t-small);
-  font-weight: 500;
-  background: var(--bg-surface-raised);
-  color: var(--neutral-300);
-  cursor: pointer;
 }
 
 /* mobile menu (Shelf) */

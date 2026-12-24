@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import { ThemePicker } from '../components/settings/ThemePicker'
 import { useGitHub } from '../hooks/useGitHub'
+import { REPO_URL } from '../lib/repo'
 import shelfConfig from '../shelf.json'
 import BackIcon from '../assets/icons/back.svg?react'
 import GitHubIcon from '../assets/icons/github.svg?react'
@@ -168,7 +169,7 @@ export function Settings() {
             <ReadOnlyField
               label="Cookbook repo"
               value={shelfConfig.repoName}
-              href={`https://github.com/${shelfConfig.repoOwner}/${shelfConfig.repoName}`}
+              href={REPO_URL}
             />
           </Card>
         </section>

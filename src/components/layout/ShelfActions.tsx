@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { IconButton } from '../ui/IconButton'
-import shelfConfig from '../../shelf.json'
+import { REPO_URL } from '../../lib/repo'
 import PlusIcon from '../../assets/icons/plus.svg?react'
 import SettingsIcon from '../../assets/icons/settings.svg?react'
 import GitHubIcon from '../../assets/icons/github.svg?react'
 import MenuIcon from '../../assets/icons/menu.svg?react'
-
-const SUGGEST_URL = `https://github.com/${shelfConfig.repoOwner}/${shelfConfig.repoName}/issues/new?title=Recipe+suggestion&body=I%27d+like+to+suggest+a+recipe+for+the+cookbook.`
 
 interface ShelfActionsProps {
   signedIn: boolean
@@ -52,7 +50,7 @@ export function ShelfActions({ signedIn, onAdd }: ShelfActionsProps) {
     <div ref={rootRef} className="flex items-center gap-3">
       {/* Tablet / desktop: inline actions */}
       <div className="hidden sm:flex items-center gap-3">
-        <a href={SUGGEST_URL} target="_blank" rel="noopener noreferrer" className="btn btn-ghost min-h-11 no-underline">
+        <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="btn btn-secondary min-h-11 no-underline">
           <GitHubIcon width={20} height={20} className="shrink-0" />
           Suggest a recipe
         </a>
@@ -68,7 +66,7 @@ export function ShelfActions({ signedIn, onAdd }: ShelfActionsProps) {
         </IconButton>
         {menuOpen && (
           <div className="menu-panel">
-            <a href={SUGGEST_URL} target="_blank" rel="noopener noreferrer" className="menu-item" onClick={() => setMenuOpen(false)}>
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="menu-item" onClick={() => setMenuOpen(false)}>
               <GitHubIcon />
               Suggest a recipe
             </a>
