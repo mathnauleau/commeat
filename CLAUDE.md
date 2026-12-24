@@ -12,9 +12,9 @@ Refer to `commeat-brief.md` for full product context and `commeat-dev-plan.md` f
 - **Build**: Vite
 - **Styling**: Tailwind CSS (design tokens only — no hardcoded hex or px values)
 - **State**: Zustand
-- **Fonts**: Fraunces (display) + DM Sans (body) via Fontsource
+- **Fonts**: Inter (titles + body) via the `inter-ui` package; Newsreader italic (accents) + IBM Plex Mono (labels, code) via Google Fonts
 - **Sync**: GitHub API (OAuth)
-- **Extraction**: Anthropic API (Claude) — `claude-sonnet-4-20250514`
+- **Extraction**: Anthropic API (Claude) — `claude-sonnet-5-6`, using the API key each person adds in Settings
 
 ---
 
@@ -42,7 +42,7 @@ src/
 ├── lib/                 # parser.ts, extractor.ts, github.ts, readme.ts, mockData.ts
 ├── store/               # recipes.ts (Zustand)
 ├── types/               # recipe.ts — Recipe, CommitEntry, ShelfConfig
-└── styles/              # globals.css
+└── styles/              # tokens.css (design tokens), components.css (shared classes), style.css (app + recipe pages)
 ```
 
 One concern per file. No component over 200 lines. Co-locate feature components, hooks, and types.
@@ -51,125 +51,63 @@ One concern per file. No component over 200 lines. Co-locate feature components,
 
 ## Design tokens
 
-The color system is two-layered. **Always use semantic tokens in components — never primitives directly.**
+`src/styles/tokens.css` is the single source of truth. Read it before touching colors: this section says what the tokens are for, not every value.
 
-### Layer 1 — Primitives (in globals.css, never used in components)
+There are two themes. **Botanical** (light, default) is set on `:root`. **Dusk** (dark) overrides it on `:root[data-theme="dusk"]`. Check every color change in both.
 
-```css
-/* Sage */
---c-sage:        #D7DEC9;
---c-sage-deep:   #C5CEB2;
---c-paper:       #FBF8F1;
---c-cream:       #F3ECDD;
---c-cream-deep:  #EADFCB;
+### Layer 1 — Palette and primitives (never used in TSX)
 
-/* Ink */
---c-ink:         #232C24;
---c-ink-soft:    #4C564B;
---c-ink-faint:   #828B79;
+| Botanical | Value | Role |
+|---|---|---|
+| `--forest` | `#081f1c` | Text, selected states, primary actions, feature panels |
+| `--lime` | `#d3fa99` | Highlights on forest |
+| `--leaf` | `#5f8f2a` | Bullets, small accents |
+| `--paper` | `#eeeee9` | Page ground |
+| `--cream` | `#fcfcf7` | Text on forest |
+| `--clay` | `#b4503a` | Delete, error lines |
 
-/* Forest green — brand + primary actions */
---c-forest:      #3A6B4A;
---c-forest-deep: #2C5239;
---c-forest-tint: #E3EADB;
+| Dusk | Value | Role |
+|---|---|---|
+| `--night` | `#021010` | Page ground |
+| `--lamplit` | `#081f1c` | Cards, inputs, buttons |
+| `--moss` | `#133129` | Tags, ingredients panel, version history |
+| `--fern` | `#224b40` | Lines, hover |
+| `--lichen` | `#406d61` | Control outlines, logo leaf |
+| `--moonlight` | `#eef6f1` | Text |
 
-/* Clay — secondary accent, forks, highlights */
---c-clay:        #BC6B47;
---c-clay-deep:   #9F562F;
---c-clay-tint:   #F2E1D5;
+The palette feeds the ramps `--white`, `--neutral-*`, `--green-*`, `--lime-*` and `--clay-*`. Dusk remaps them, so `--white` is a dark green there. The shared classes in `components.css` and `style.css` use some ramp steps directly. Prefer a semantic token in new rules.
 
-/* Lines */
---c-line:        #DED6C4;
---c-line-strong: #CDC4AE;
---c-line-sage:   #B7C0A2;
+### Layer 2 — Semantic tokens (use these)
 
-/* Error */
---c-error:       #A0522D;
+| Group | Tokens |
+|---|---|
+| Backgrounds | `--bg-base` page, `--bg-surface` quiet fill, `--bg-surface-raised` cards, `--bg-hover`, `--bg-frosted`, `--overlay-bg` |
+| Text | `--text-primary`, `--text-secondary`, `--text-inverse`, `--text-link` |
+| Borders | `--border-default`, `--border-strong`, `--card-border` |
+| Primary action | `--action-primary-default`, `--action-primary-hover` |
+| Secondary action | `--action-secondary-default`, `--action-secondary-border` |
+| Destructive action | `--action-destructive-default`, `--action-destructive-hover`, `--action-destructive-text` |
+| Accents | `--accent-primary`, `--accent-secondary`, `--accent-secondary-bg`, `--accent-secondary-text` |
+| Selected | `--selected-bg`, `--selected-text`, `--check-border` |
+| Feature panel | `--panel-bg`, `--panel-text`, `--panel-muted`, `--panel-accent`, `--panel-row`, `--panel-hover`, `--panel-ring` |
+| Switches | `--switch-off-bg`, `--switch-off-border`, `--segment-bg`, `--segment-active` |
+| Feedback | `--feedback-error-*`, `--feedback-success-*`, `--feedback-warning-*` (each has `bg`, `text`, `border`) |
+| Diff | `--diff-add-*`, `--diff-del-*` (each has `bg`, `text`, `bar`) |
+| Focus | `--focus-ring`, `--focus-color` |
 
-/* Diff */
---c-add-bg: #E4ECDC; --c-add-ink: #355B3F; --c-add-bar: #6E9A6E;
---c-del-bg: #F3E2D6; --c-del-ink: #9F562F; --c-del-bar: #C99172;
+### Spacing, shape and motion
 
-/* Focus */
---c-focus: #3A6B4A;
---ring:     0 0 0 3px rgba(58,107,74,0.28);
-```
-
-### Layer 2 — Semantic tokens (use these in all components)
-
-```css
-/* Backgrounds */
---bg-base:              var(--c-paper);
---bg-surface:           var(--c-cream);
---bg-surface-raised:    #FFFFFF;
---bg-sunken:            var(--c-cream-deep);
---bg-subtle:            var(--c-forest-tint);
-
-/* Content */
---text-primary:         var(--c-ink);
---text-secondary:       var(--c-ink-soft);
---text-muted:           var(--c-ink-faint);
---text-inverse:         var(--c-paper);
---text-link:            var(--c-forest);
-
-/* Borders */
---border-default:       var(--c-line);
---border-strong:        var(--c-line-strong);
---border-emphasis:      var(--c-line-sage);
-
-/* Primary action — CTA, commit button */
---action-primary-bg:       var(--c-forest);
---action-primary-bg-hover: var(--c-forest-deep);
---action-primary-text:     var(--c-paper);
-
-/* Secondary action — ghost, cancel */
---action-secondary-bg:     transparent;
---action-secondary-border: var(--c-line-strong);
---action-secondary-text:   var(--c-ink-soft);
-
-/* Accent primary — forest (nav, active, tags) */
---accent-primary:          var(--c-forest);
---accent-primary-bg:       var(--c-forest-tint);
---accent-primary-text:     var(--c-forest-deep);
-
-/* Accent secondary — clay (forks, new, highlights) */
---accent-secondary:        var(--c-clay);
---accent-secondary-bg:     var(--c-clay-tint);
---accent-secondary-text:   var(--c-clay-deep);
-
-/* Feedback — error */
---feedback-error-bg:       var(--c-clay-tint);
---feedback-error-text:     var(--c-error);
---feedback-error-border:   var(--c-clay);
-
-/* Feedback — success */
---feedback-success-bg:     var(--c-forest-tint);
---feedback-success-text:   var(--c-forest-deep);
---feedback-success-border: var(--c-forest);
-
-/* Feedback — warning */
---feedback-warning-bg:     #F5EDD6;
---feedback-warning-text:   #8A5C1A;
---feedback-warning-border: #C9973A;
-
-/* Diff */
---diff-add-bg:   var(--c-add-bg);
---diff-add-text: var(--c-add-ink);
---diff-add-bar:  var(--c-add-bar);
---diff-del-bg:   var(--c-del-bg);
---diff-del-text: var(--c-del-ink);
---diff-del-bar:  var(--c-del-bar);
-
-/* Focus */
---focus-ring:    var(--ring);
---focus-color:   var(--c-focus);
-```
+- Spacing: `--sp-1` (4px) to `--sp-9` (96px)
+- Radius: `--r-sm`, `--r-md`, `--r-lg`, `--r-xl`, `--r-2xl`, and `--r-pill` for buttons and chips
+- Shadow: cards are flat with a line. `--e-3` is for floating or hovered things, `--e-fab` for the add button
+- Motion: `--t-fast`, `--t-base`, `--t-slow` with `--ease` or `--ease-out`
+- Type: `--ts-*` for whole text styles, `--t-*` and `--lh-*` for a single size or line height
 
 ### Rule
 
-- **Primitives** live in `globals.css` only — never referenced in components
-- **Semantic tokens** are the only tokens used in components and Tailwind classes
-- Adding a new color = add a primitive first, then a semantic token that references it
+- **Palette and primitives** are defined in `tokens.css` only, and never referenced in TSX
+- **Semantic tokens** are the only color tokens used in components
+- Adding a color = add it to the palette, point a semantic token at it, then give it a Dusk value
 
 ### Tailwind v4 constraint — do not try to fix this
 
@@ -179,7 +117,10 @@ JSX rarely uses Tailwind color utilities directly. Most colors are applied throu
 
 **Never attempt to unify `@theme` and `:root` by inlining hex values into `@theme` — that defeats the purpose of the semantic layer. Leave the duplication as-is.**
 
-Typography: `font-display` → Fraunces, `font-body` → DM Sans. Never use system-ui as a primary font.
+Typography: `--font-display` and `--font-body` → Inter, `--font-serif` → Newsreader (italic only), `--font-mono` → IBM Plex Mono. Never use system-ui as a primary font.
+
+- Titles are light and tight: use `--fw-display` / `--fw-title` and `--track-display` / `--track-title`, never bold
+- Keep Inter on `inter-ui`: Google's copy lacks the alternate letters set in `--font-features`
 
 ---
 
@@ -264,7 +205,7 @@ Tone: warm, personal, quietly nerdy. Never clinical, never cutesy. Placeholder c
 <Button variant="primary" size="md">Commit recipe</Button>
 <Button variant="ghost" size="sm">Cancel</Button>
 
-// Card — always surface-raised bg + border + radius-lg
+// Card — always surface-raised bg + line + --r-2xl
 <Card className="p-6">...</Card>
 
 // Tag — origin and category labels
