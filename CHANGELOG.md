@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- Recipe pages and their share previews now load correctly in Vercel's Node runtime.
+- Refreshing a recipe page now serves the app directly instead of invoking a failing Vercel function.
 
 ---
 
