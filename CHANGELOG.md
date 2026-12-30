@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- Recipe page requests now use Vercel's explicit `GET` handler and continue to render the app shell on refresh.
+- Recipe pages and their share previews now load correctly in Vercel's Node runtime.
 
 ---
 
