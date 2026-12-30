@@ -1,6 +1,6 @@
 import { extractHeading } from '../src/lib/recipeLayout'
-import { injectRecipeMetadata } from '../src/lib/shareMetadata'
-import shelfConfig from '../src/shelf.json'
+import { extractRecipeImage, injectRecipeMetadata } from '../src/lib/shareMetadata'
+import { REPO_RAW_URL } from '../src/lib/repo'
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -14,7 +14,7 @@ export default {
     }
 
     try {
-      const recipeUrl = `https://raw.githubusercontent.com/${shelfConfig.repoOwner}/${shelfConfig.repoName}/main/recipes/${slug}.md`
+      const recipeUrl = `${REPO_RAW_URL}/recipes/${slug}.md`
       const [recipeResponse, appResponse] = await Promise.all([
         fetch(recipeUrl),
         fetch(new URL('/', requestUrl)),
@@ -27,7 +27,8 @@ export default {
         return new Response('Could not load the app page for this recipe.', { status: 502 })
       }
 
-      const title = extractHeading(await recipeResponse.text()).trim()
+      const markdown = await recipeResponse.text()
+      const title = extractHeading(markdown).trim()
       if (!title) {
         return new Response('The recipe does not contain a title.', { status: 502 })
       }
@@ -36,6 +37,7 @@ export default {
         await appResponse.text(),
         title,
         new URL(`/recipe/${slug}`, requestUrl).toString(),
+        extractRecipeImage(markdown, recipeUrl),
       )
 
       return new Response(html, {

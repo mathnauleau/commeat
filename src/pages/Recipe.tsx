@@ -18,8 +18,9 @@ import { useDraftPreview } from '../hooks/useDraftPreview'
 import { useGitHubFiles } from '../hooks/useGitHubFiles'
 import { useGitHubStore } from '../store/github'
 import { toReadProblem, type ReadProblem } from '../lib/github'
-import { REPO_URL } from '../lib/repo'
+import { REPO_RAW_URL, REPO_URL } from '../lib/repo'
 import { extractHeading } from '../lib/recipeLayout'
+import { extractRecipeImage } from '../lib/shareMetadata'
 import type { RecipeViewMode } from '../types'
 import EditIcon from '../assets/icons/edit.svg?react'
 import GitHubIcon from '../assets/icons/github.svg?react'
@@ -81,10 +82,12 @@ export function Recipe() {
     if (!recipeTitle) return
 
     const pageTitle = `${recipeTitle} | Commeat`
+    const recipeImage = extractRecipeImage(markdown, `${REPO_RAW_URL}/${originalPath}`)
     const socialMetadata = [
       ['property', 'og:title', pageTitle],
       ['property', 'og:description', `A recipe from Commeat: ${recipeTitle}`],
       ['property', 'og:url', window.location.href],
+      ...(recipeImage ? [['property', 'og:image', recipeImage] as const] : []),
     ] as const
     const previousMetadata = socialMetadata.map(([attribute, key]) => {
       const element = document.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`)
@@ -104,7 +107,7 @@ export function Recipe() {
         if (element && content !== undefined) element.content = content
       })
     }
-  }, [fetching, loadError, markdown])
+  }, [fetching, loadError, markdown, originalPath])
 
   const enterEdit = useCallback(() => {
     setDraft(markdown)

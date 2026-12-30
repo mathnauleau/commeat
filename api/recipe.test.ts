@@ -7,7 +7,7 @@ describe('recipe share handler', () => {
   it('returns the app shell with the recipe title in its metadata', async () => {
     const fetchMock = vi.fn<typeof fetch>()
     fetchMock
-      .mockResolvedValueOnce(new Response('# Tomato Soup'))
+      .mockResolvedValueOnce(new Response('# Tomato Soup\n<img src="https://images.example.com/tomato.jpg" />'))
       .mockResolvedValueOnce(new Response('<html><head><title>Commeat</title></head><body></body></html>'))
     vi.stubGlobal('fetch', fetchMock)
 
@@ -16,7 +16,9 @@ describe('recipe share handler', () => {
     )
 
     expect(response.status).toBe(200)
-    expect(await response.text()).toContain('<title>Tomato Soup | Commeat</title>')
+    const html = await response.text()
+    expect(html).toContain('<title>Tomato Soup | Commeat</title>')
+    expect(html).toContain('property="og:image" content="https://images.example.com/tomato.jpg"')
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(fetchMock).toHaveBeenNthCalledWith(
       2,

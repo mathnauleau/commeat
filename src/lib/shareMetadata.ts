@@ -19,7 +19,27 @@ function upsertMeta(html: string, attribute: 'name' | 'property', key: string, c
   return html.replace(/<\/head>/i, `    ${tag}\n  </head>`)
 }
 
-export function injectRecipeMetadata(html: string, title: string, url: string): string {
+export function extractRecipeImage(markdown: string, markdownUrl: string): string | null {
+  const match = markdown.match(
+    /!\[[^\]]*\]\((?:<([^>]+)>|([^\s)]+))[^)]*\)|<img\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')[^>]*>/i,
+  )
+  const source = match?.slice(1).find((candidate) => candidate !== undefined)
+  if (!source || /^data:/i.test(source)) return null
+
+  try {
+    const imageUrl = new URL(source, markdownUrl)
+    return imageUrl.protocol === 'http:' || imageUrl.protocol === 'https:' ? imageUrl.toString() : null
+  } catch {
+    return null
+  }
+}
+
+export function injectRecipeMetadata(
+  html: string,
+  title: string,
+  url: string,
+  imageUrl?: string | null,
+): string {
   if (!/<title\b[^>]*>[\s\S]*?<\/title>/i.test(html) || !/<\/head>/i.test(html)) {
     throw new Error('App HTML is missing its title or head element.')
   }
@@ -35,6 +55,7 @@ export function injectRecipeMetadata(html: string, title: string, url: string): 
   ] as const) {
     result = upsertMeta(result, attribute, key, content)
   }
+  if (imageUrl) result = upsertMeta(result, 'property', 'og:image', imageUrl)
 
   return result
 }

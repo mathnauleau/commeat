@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **Recipe share images** — Shared recipe previews use the recipe's image when available, with the Commeat icon as a fallback.
+
+---
+
 ## [v1.5.3] — Shareable recipe pages · 2026-12-30
 
 ### Added
