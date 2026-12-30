@@ -4,11 +4,11 @@
 
 ### Added
 
-- **Recipe share images** — Shared recipe previews use the recipe's image when available, with the Commeat icon as a fallback.
+- **Recipe browser share metadata** — Open recipe pages update their title and preview image when an image is available.
 
 ### Fixed
 
-- Refreshing a recipe page now serves the app with recipe-specific share metadata.
+- Refreshing a recipe page serves the app directly.
 
 ---
 

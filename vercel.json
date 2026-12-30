@@ -1,13 +1,8 @@
 {
-  "functions": {
-    "api/recipe.ts": {
-      "includeFiles": "src/shelf.json"
-    }
-  },
   "rewrites": [
     {
       "source": "/recipe/:slug",
-      "destination": "/api/recipe?slug=:slug"
+      "destination": "/"
     },
     {
       "source": "/settings",
