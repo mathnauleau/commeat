@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- Refreshing a recipe page now serves the app directly instead of invoking a failing Vercel function.
+- Refreshing a recipe page now serves the app with recipe-specific share metadata.
 
 ---
 
