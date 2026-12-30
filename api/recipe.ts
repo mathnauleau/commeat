@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { extractRecipeImage, injectRecipeMetadata } from '../src/lib/shareMetadata'
+import { extractRecipeImage, injectRecipeMetadata } from '../src/lib/shareMetadata.ts'
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
