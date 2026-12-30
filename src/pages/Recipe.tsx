@@ -19,6 +19,7 @@ import { useGitHubFiles } from '../hooks/useGitHubFiles'
 import { useGitHubStore } from '../store/github'
 import { toReadProblem, type ReadProblem } from '../lib/github'
 import { REPO_URL } from '../lib/repo'
+import { extractHeading } from '../lib/recipeLayout'
 import type { RecipeViewMode } from '../types'
 import EditIcon from '../assets/icons/edit.svg?react'
 import GitHubIcon from '../assets/icons/github.svg?react'
@@ -72,6 +73,38 @@ export function Recipe() {
       })
     return () => { cancelled = true }
   }, [originalPath, attempt]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (fetching || loadError) return
+
+    const recipeTitle = extractHeading(markdown).trim()
+    if (!recipeTitle) return
+
+    const pageTitle = `${recipeTitle} | Commeat`
+    const socialMetadata = [
+      ['property', 'og:title', pageTitle],
+      ['property', 'og:description', `A recipe from Commeat: ${recipeTitle}`],
+      ['property', 'og:url', window.location.href],
+    ] as const
+    const previousMetadata = socialMetadata.map(([attribute, key]) => {
+      const element = document.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`)
+      return { element, content: element?.content }
+    })
+    const previousTitle = document.title
+
+    document.title = pageTitle
+    socialMetadata.forEach(([attribute, key, content]) => {
+      const element = document.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`)
+      if (element) element.content = content
+    })
+
+    return () => {
+      document.title = previousTitle
+      previousMetadata.forEach(({ element, content }) => {
+        if (element && content !== undefined) element.content = content
+      })
+    }
+  }, [fetching, loadError, markdown])
 
   const enterEdit = useCallback(() => {
     setDraft(markdown)

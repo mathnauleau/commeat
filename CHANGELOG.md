@@ -1,5 +1,17 @@
 # Changelog
 
+## [v1.5.3] — Shareable recipe pages · 2026-12-30
+
+### Added
+
+- **Recipe share previews** — Shared recipe links now show the recipe name in Safari, iMessage and other apps that read Open Graph metadata.
+
+### Fixed
+
+- Refreshing a recipe or Settings page now opens the app instead of returning a 404.
+
+---
+
 ## [v1.5.2] — Home Screen icon · 2026-12-24
 
 ### Added
