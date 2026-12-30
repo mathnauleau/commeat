@@ -4,7 +4,7 @@
 
 ### Added
 
-- **Recipe browser share metadata** — Open recipe pages update their title and preview image when an image is available.
+- **Recipe share previews** — Shared recipe links now receive the recipe title and image before client-side JavaScript runs.
 
 ### Fixed
 

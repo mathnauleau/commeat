@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/recipe/:slug",
-      "destination": "/"
+      "destination": "/api/recipe?slug=:slug"
     },
     {
       "source": "/settings",
