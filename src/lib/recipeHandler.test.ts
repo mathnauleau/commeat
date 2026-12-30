@@ -1,17 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import recipeHandler from './recipe'
+import { GET } from '../../api/recipe'
 
 afterEach(() => vi.unstubAllGlobals())
 
 describe('recipe share handler', () => {
-  it('returns the app shell with the recipe title in its metadata', async () => {
+  it('returns the app shell with the recipe title and image in its metadata', async () => {
     const fetchMock = vi.fn<typeof fetch>()
     fetchMock
       .mockResolvedValueOnce(new Response('# Tomato Soup\n<img src="https://images.example.com/tomato.jpg" />'))
       .mockResolvedValueOnce(new Response('<html><head><title>Commeat</title></head><body></body></html>'))
     vi.stubGlobal('fetch', fetchMock)
 
-    const response = await recipeHandler.fetch(
+    const response = await GET(
       new Request('https://commeat.vercel.app/api/recipe?slug=tomato-soup'),
     )
 
@@ -30,7 +30,7 @@ describe('recipe share handler', () => {
     const fetchMock = vi.fn<typeof fetch>()
     vi.stubGlobal('fetch', fetchMock)
 
-    const response = await recipeHandler.fetch(
+    const response = await GET(
       new Request('https://commeat.vercel.app/api/recipe?slug=../secrets'),
     )
 

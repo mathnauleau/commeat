@@ -6,6 +6,10 @@
 
 - **Recipe share images** — Shared recipe previews use the recipe's image when available, with the Commeat icon as a fallback.
 
+### Fixed
+
+- Recipe page requests now use Vercel's explicit `GET` handler and continue to render the app shell on refresh.
+
 ---
 
 ## [v1.5.3] — Shareable recipe pages · 2026-12-30
