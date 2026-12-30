@@ -1,8 +1,26 @@
-import { extractHeading } from '../src/lib/recipeLayout'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { extractRecipeImage, injectRecipeMetadata } from '../src/lib/shareMetadata'
-import { REPO_RAW_URL } from '../src/lib/repo'
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+interface ShelfConfig {
+  repoOwner: string
+  repoName: string
+}
+
+function isShelfConfig(value: unknown): value is ShelfConfig {
+  if (typeof value !== 'object' || value === null) return false
+  return 'repoOwner' in value && typeof value.repoOwner === 'string'
+    && 'repoName' in value && typeof value.repoName === 'string'
+}
+
+async function loadShelfConfig(): Promise<ShelfConfig> {
+  const configPath = resolve(process.cwd(), 'src/shelf.json')
+  const parsed: unknown = JSON.parse(await readFile(configPath, 'utf8'))
+  if (!isShelfConfig(parsed)) throw new Error('Recipe repository configuration is invalid.')
+  return parsed
+}
 
 export async function GET(request: Request): Promise<Response> {
   try {
@@ -13,7 +31,8 @@ export async function GET(request: Request): Promise<Response> {
       return new Response('A valid recipe slug is required.', { status: 400 })
     }
 
-    const recipeUrl = `${REPO_RAW_URL}/recipes/${slug}.md`
+    const shelfConfig = await loadShelfConfig()
+    const recipeUrl = `https://raw.githubusercontent.com/${shelfConfig.repoOwner}/${shelfConfig.repoName}/main/recipes/${slug}.md`
     const [recipeResponse, appResponse] = await Promise.all([
       fetch(recipeUrl),
       fetch(new URL('/', requestUrl)),
@@ -27,7 +46,7 @@ export async function GET(request: Request): Promise<Response> {
     }
 
     const markdown = await recipeResponse.text()
-    const title = extractHeading(markdown).trim()
+    const title = markdown.match(/^#\s+(.+)/m)?.[1]?.trim() ?? ''
     if (!title) {
       return new Response('The recipe does not contain a title.', { status: 502 })
     }

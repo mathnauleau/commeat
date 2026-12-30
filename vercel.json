@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/recipe.ts": {
+      "includeFiles": "src/shelf.json"
+    }
+  },
   "rewrites": [
     {
       "source": "/recipe/:slug",
