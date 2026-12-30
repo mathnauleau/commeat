@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/recipe/:slug",
+      "destination": "/"
+    },
+    {
+      "source": "/settings",
+      "destination": "/"
+    }
+  ]
+}
